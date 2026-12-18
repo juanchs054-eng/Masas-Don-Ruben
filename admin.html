@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - Masas Don Rubén</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;margin:0;padding:16px}
+.p{background:#fff;padding:16px;margin:12px auto;max-width:560px;border-radius:14px;box-shadow:0 2px 10px #0002}
+button{padding:10px;border:0;border-radius:8px;margin:4px;background:#e67e22;color:#fff}
+</style>
+</head>
+<body>
+<h2 style="text-align:center">Panel Administrador</h2>
+<div id="lista">Cargando pedidos...</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
+const db=getFirestore(initializeApp(firebaseConfig));
+onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),s=>{
+lista.innerHTML=s.empty?"Sin pedidos todavía":"";
+s.forEach(d=>{
+let p=d.data(),div=document.createElement("div");
+div.className="p";
+div.innerHTML=`<b>${p.nombre}</b> - ${p.estado}<br>${p.kilos} kg = $${p.total}<br>📞 ${p.telefono}<br>📍 ${p.direccion}<br>Pago: ${p.pago}<br>`;
+["Pendiente","En camino","Entregado"].forEach(e=>{
+let b=document.createElement("button");
+b.textContent=e;
+b.onclick=()=>updateDoc(doc(db,"pedidos",d.id),{estado:e});
+div.appendChild(b);
+});
+lista.appendChild(div);
+});
+});
+</script>
+</body>
+</html>
