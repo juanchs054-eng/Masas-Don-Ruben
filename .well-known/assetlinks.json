@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.masasdonruben.app",
+        "sha256_cert_fingerprints": ["51:18:08:FA:DF:4B:C9:55:07:79:86:5E:6D:90:65:62:52:CB:A9:A3:F0:E1:E7:C7:51:E7:B4:29:86:F3:53:C8"]
+      }
+    }]
