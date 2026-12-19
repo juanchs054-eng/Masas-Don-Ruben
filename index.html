@@ -6,6 +6,9 @@
 <meta name="artifact-type" content="tool">
 <meta name="design-style" content="vitals">
 <title>Masas Don Rubén 40 — Gestión de Pedidos y Reparto</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#e67e22">
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -3874,32 +3877,5 @@ async function initApp() {
 
 initApp();
 </script>
-  <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
-const db=getFirestore(initializeApp(firebaseConfig));
-let enviando=false;
-document.addEventListener("click",async e=>{
-const b=e.target.closest("button");
-if(!b||enviando)return;
-const t=(b.textContent||"").toLowerCase();
-if(t.includes("pedidos cliente"))return;
-if(!/confirmar|enviar|realizar|hacer.*pedido|pedir/.test(t))return;
-const campos=[...document.querySelectorAll("input,textarea,select")].filter(x=>x.offsetParent!==null);
-const buscar=(palabras)=>campos.find(x=>palabras.some(p=>((x.placeholder||"")+" "+(x.id||"")+" "+(x.name||"")).toLowerCase().includes(p)));
-const nombre=buscar(["patricia","nombre"])?.value?.trim();
-const telefono=buscar(["dígitos","digitos","teléfono","telefono","whatsapp"])?.value?.trim();
-const direccion=buscar(["dirección","direccion","calle","entrega"])?.value?.trim();
-const kilos=parseFloat(buscar(["kilo"])?.value||campos.find(x=>x.type==="number")?.value||0);
-if(!nombre||!telefono||!kilos)return;
-enviando=true;
-try{
-await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion:direccion||"",kilos,total:kilos*28,pago:"Por confirmar",estado:"Pendiente",fecha:serverTimestamp(),origen:"app"});
-console.log("Pedido guardado en Firebase");
-}catch(err){console.error(err)}
-setTimeout(()=>enviando=false,3000);
-},true);
-  </script>
 </body>
 </html>
