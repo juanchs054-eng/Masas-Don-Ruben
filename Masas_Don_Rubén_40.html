@@ -1,0 +1,3878 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="vitals">
+<title>Masas Don Rubén 40 — Gestión de Pedidos y Reparto</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Vitals palette & surfaces */
+  --background: #ffffff;
+  --surface-container-low: #f1f7f8;
+  --surface-container: #e3f1f3;
+  --surface-container-high: #d5e9ec;
+
+  /* Text */
+  --on-surface: #1b2b33;
+  --on-surface-variant: #46585f;
+
+  /* Rules */
+  --outline: #7b9198;
+  --outline-variant: #d5e3e5;
+
+  /* Accents */
+  --primary: #0f7c8a;
+  --on-primary: #ffffff;
+  --primary-container: #e3f1f3;
+  --on-primary-container: #0a5560;
+  --secondary: #1d5e3a;
+  --tertiary: #2e7d4f;
+  --error: #b3261e;
+  --on-error: #ffffff;
+
+  /* Semantic */
+  --positive: #2e7d4f;
+  --positive-container: #e6f4ec;
+  --on-positive-container: #184e2f;
+  --warning: #945600;
+  --warning-container: #fef3df;
+  --on-warning-container: #6b3d00;
+  --error-container: #fceceb;
+  --on-error-container: #8c1d18;
+  --focus: #0f7c8a;
+  --swipe-delete-bg: #b3261e;
+  --swipe-delete-fg: #ffffff;
+
+  /* Alternating client card palette (6 distinct, non-contiguous colors) */
+  --client-0-accent: #b84a24;
+  --client-0-bg: #fdf2ee;
+  --client-0-border: #efc7b9;
+  --client-1-accent: #185aa8;
+  --client-1-bg: #eff5fd;
+  --client-1-border: #c2daf6;
+  --client-2-accent: #1e6b43;
+  --client-2-bg: #eef8f2;
+  --client-2-border: #bce3cc;
+  --client-3-accent: #945600;
+  --client-3-bg: #fef7eb;
+  --client-3-border: #f2d5a2;
+  --client-4-accent: #5243a8;
+  --client-4-bg: #f3f1fc;
+  --client-4-border: #d0c8f3;
+  --client-5-accent: #0c6a76;
+  --client-5-bg: #edf7f8;
+  --client-5-border: #bce1e6;
+
+  /* Data series */
+  --data-1: #0f7c8a;
+  --data-2: #2e7d4f;
+  --data-3: #b86e00;
+  --data-4: #5c5fb0;
+  --data-context: #b8c7ca;
+
+  /* Fonts */
+  --font-headline: 'Figtree', sans-serif;
+  --font-body: 'Atkinson Hyperlegible', sans-serif;
+  --font-label: 'Figtree', sans-serif;
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --headline-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Shape */
+  --rounded: 0.625rem;
+  --rounded-lg: 0.875rem;
+  --rounded-full: 9999px;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Effects */
+  --top-bar: 6px solid var(--primary);
+  --status-bar-width: 4px;
+  --card-border: 1px solid var(--outline-variant);
+  --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.06);
+  --backdrop-scrim: rgb(27 43 51 / 0.45);
+  --drawer-shadow: -8px 0 28px rgb(27 43 51 / 0.16);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* App Shell */
+.app-shell {
+  border-top: var(--top-bar);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-container {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-2xl);
+}
+
+/* Header */
+.app-header {
+  background: var(--background);
+  border-bottom: var(--card-border);
+}
+.header-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.brand-block {
+  min-width: 0;
+  flex: 1;
+}
+.brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-xs);
+}
+.kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+}
+.price-pill {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--secondary);
+  background: var(--positive-container);
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-variant-numeric: tabular-nums;
+}
+.app-title {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--display-size);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0;
+  color: var(--on-surface);
+}
+.app-subtitle {
+  margin: var(--space-xs) 0 0;
+  color: var(--on-surface-variant);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.menu-trigger {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--background);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.menu-trigger:hover {
+  background: var(--surface-container-low);
+  border-color: var(--primary);
+}
+.menu-trigger-bar {
+  width: 20px;
+  height: 2.5px;
+  background: var(--on-surface);
+  border-radius: var(--rounded-full);
+  display: block;
+}
+
+/* Link switcher bar */
+.link-bar {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm);
+  margin-bottom: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.link-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  padding: 0 var(--space-xs);
+}
+.link-bar-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.sim-url-preview {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded);
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.view-tab {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  text-align: center;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.view-tab:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.view-tab[aria-selected="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--card-lift);
+}
+
+/* Toast banner */
+.toast-banner {
+  position: fixed;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--on-surface);
+  color: var(--background);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--card-lift);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.toast-banner.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.status-card {
+  background: var(--background);
+  border: var(--card-border);
+  border-left: var(--status-bar-width) solid var(--primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+}
+.status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+.status-card[data-status="warn"] { border-left-color: var(--warning); }
+.status-card[data-status="alert"] { border-left-color: var(--error); }
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+.kpi-value {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  margin: var(--space-xs) 0 0;
+}
+.kpi-caption {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin: 2px 0 0;
+}
+
+/* Cards & Toolbars */
+.section-card {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.section-heading {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--headline-size);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+/* Buttons */
+.btn {
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border: 1.5px solid transparent;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+}
+.btn-secondary {
+  background: var(--background);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-container-low);
+}
+.btn-subtle {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border-color: var(--outline-variant);
+}
+.btn-subtle:hover:not(:disabled) {
+  background: var(--surface-container);
+}
+.btn-ok {
+  background: var(--positive);
+  color: var(--on-primary);
+}
+.btn-ok:hover:not(:disabled) {
+  background: var(--on-positive-container);
+}
+.btn-warn {
+  background: var(--warning-container);
+  color: var(--on-warning-container);
+  border-color: var(--warning);
+}
+.btn-danger-outline {
+  background: var(--background);
+  color: var(--error);
+  border-color: var(--error);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--error-container);
+}
+.btn-sm {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.85rem;
+}
+
+/* Native Red Map Pin Hyperlink (Strict Rule: NO JS interception, native <a> only) */
+.map-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--rounded);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  text-decoration: none;
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.map-pin-btn:hover {
+  background: var(--surface-container-low);
+  border-color: var(--primary);
+}
+
+/* Filter Pills */
+.filter-strip {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-md);
+  scrollbar-width: thin;
+}
+.filter-pill {
+  min-height: 40px;
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--outline);
+  background: var(--background);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.filter-pill[aria-pressed="true"] {
+  background: var(--on-surface);
+  color: var(--background);
+  border-color: var(--on-surface);
+}
+
+/* Forms */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.form-field.full {
+  grid-column: 1 / -1;
+}
+.field-label {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--on-surface);
+}
+.field-input, .field-select, .field-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--background);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  font-size: 1rem;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.field-select {
+  padding-right: var(--space-xl);
+}
+.field-textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary-container);
+  outline-offset: 0;
+}
+.field-error {
+  font-size: 0.8125rem;
+  color: var(--error);
+  font-weight: 600;
+  min-height: 1.1em;
+}
+.inline-input-action {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: end;
+}
+.kilo-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+.kilo-chip {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.kilo-chip:hover {
+  background: var(--surface-container);
+  border-color: var(--primary);
+}
+.live-total-box {
+  background: var(--primary-container);
+  border: 1px solid var(--outline-variant);
+  border-left: var(--status-bar-width) solid var(--primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.live-total-amount {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-primary-container);
+}
+
+/* Swipe-to-delete wrapper + Compact Single-Line Horizontal Order Rows */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.swipe-hint-bar {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.swipe-row-wrapper {
+  position: relative;
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  background: var(--swipe-delete-bg);
+}
+.swipe-delete-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--swipe-delete-bg);
+  color: var(--swipe-delete-fg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  padding: 0 var(--space-lg);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+.order-card {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--rounded-lg);
+  border: 1px solid var(--outline-variant);
+  border-left-width: 5px;
+  border-left-style: solid;
+  overflow: hidden;
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  touch-action: pan-y;
+}
+.order-card.is-swiping {
+  transition: none;
+}
+.order-card[data-expanded="true"] {
+  box-shadow: var(--card-lift);
+}
+
+/* 6 Alternating Client Color Slots */
+.order-card[data-color-slot="0"] {
+  background: var(--client-0-bg);
+  border-color: var(--client-0-border);
+  border-left-color: var(--client-0-accent);
+}
+.order-card[data-color-slot="0"] .order-num-badge { background: var(--client-0-accent); color: var(--on-primary); }
+.order-card[data-color-slot="0"] .order-details { border-top-color: var(--client-0-border); }
+
+.order-card[data-color-slot="1"] {
+  background: var(--client-1-bg);
+  border-color: var(--client-1-border);
+  border-left-color: var(--client-1-accent);
+}
+.order-card[data-color-slot="1"] .order-num-badge { background: var(--client-1-accent); color: var(--on-primary); }
+.order-card[data-color-slot="1"] .order-details { border-top-color: var(--client-1-border); }
+
+.order-card[data-color-slot="2"] {
+  background: var(--client-2-bg);
+  border-color: var(--client-2-border);
+  border-left-color: var(--client-2-accent);
+}
+.order-card[data-color-slot="2"] .order-num-badge { background: var(--client-2-accent); color: var(--on-primary); }
+.order-card[data-color-slot="2"] .order-details { border-top-color: var(--client-2-border); }
+
+.order-card[data-color-slot="3"] {
+  background: var(--client-3-bg);
+  border-color: var(--client-3-border);
+  border-left-color: var(--client-3-accent);
+}
+.order-card[data-color-slot="3"] .order-num-badge { background: var(--client-3-accent); color: var(--on-primary); }
+.order-card[data-color-slot="3"] .order-details { border-top-color: var(--client-3-border); }
+
+.order-card[data-color-slot="4"] {
+  background: var(--client-4-bg);
+  border-color: var(--client-4-border);
+  border-left-color: var(--client-4-accent);
+}
+.order-card[data-color-slot="4"] .order-num-badge { background: var(--client-4-accent); color: var(--on-primary); }
+.order-card[data-color-slot="4"] .order-details { border-top-color: var(--client-4-border); }
+
+.order-card[data-color-slot="5"] {
+  background: var(--client-5-bg);
+  border-color: var(--client-5-border);
+  border-left-color: var(--client-5-accent);
+}
+.order-card[data-color-slot="5"] .order-num-badge { background: var(--client-5-accent); color: var(--on-primary); }
+.order-card[data-color-slot="5"] .order-details { border-top-color: var(--client-5-border); }
+
+/* Compact Horizontal Single-Line Order Row */
+.order-compact-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 56px;
+  padding: var(--space-xs) var(--space-sm);
+  cursor: pointer;
+}
+.order-num-badge {
+  min-width: 36px;
+  height: 30px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--rounded);
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.order-client-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 0.96875rem;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order-inline-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.order-inline-kilos {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+.order-inline-price {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 0.96875rem;
+  color: var(--on-surface);
+}
+.status-chip {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 3px var(--space-sm);
+  border-radius: var(--rounded-full);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.status-chip[data-state="Pendiente"] {
+  background: var(--warning-container);
+  color: var(--on-warning-container);
+}
+.status-chip[data-state="En camino"] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.status-chip[data-state="Entregado"] {
+  background: var(--positive-container);
+  color: var(--on-positive-container);
+}
+.chevron-icon {
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.order-card[data-expanded="true"] .chevron-icon {
+  transform: rotate(180deg);
+}
+
+/* Expanded Details */
+.order-details {
+  border-top: 1px solid var(--outline-variant);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  animation: fadeSlide var(--dur-short) var(--ease-out);
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.detail-box {
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+.detail-box-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-surface-variant);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.detail-box-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  word-break: break-word;
+}
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+}
+.state-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.detail-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+/* Clientes Fijos Cards (Full Name + Aligned Pin + Agregar al pedido de hoy) */
+.fixed-clients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.fixed-client-card {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-left: var(--status-bar-width) solid var(--primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.fixed-client-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.fixed-client-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.fixed-client-fullname {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--on-surface);
+  margin: 0;
+  word-break: break-word;
+}
+.fixed-client-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin-top: var(--space-xs);
+}
+.fixed-client-aside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+.rate-badge {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 3px var(--space-sm);
+  border-radius: var(--rounded-full);
+  background: var(--positive-container);
+  color: var(--on-positive-container);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rate-badge.is-base {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.add-today-box {
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.add-today-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.add-today-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.mini-stepper-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--primary);
+  background: var(--background);
+  color: var(--primary);
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mini-stepper-btn:hover {
+  background: var(--primary-container);
+}
+.mini-kilo-input {
+  width: 68px;
+  height: 38px;
+  text-align: center;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--background);
+}
+
+/* Transfer Checkbox in Courier View */
+.transfer-check-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+  min-height: 44px;
+}
+.transfer-check-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Drawer / Menú Lateral */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop-scrim);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100vw);
+  background: var(--background);
+  border-left: var(--card-border);
+  box-shadow: var(--drawer-shadow);
+  z-index: 70;
+  transform: translateX(100%);
+  transition: transform var(--dur-short) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  border-top: var(--top-bar);
+}
+.side-drawer.is-open {
+  transform: translateX(0);
+}
+.drawer-header {
+  padding: var(--space-md);
+  border-bottom: var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.drawer-title {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  margin: 0;
+}
+.drawer-body {
+  padding: var(--space-md);
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.menu-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.menu-nav-item {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-left: var(--status-bar-width) solid var(--primary);
+  border-radius: var(--rounded-lg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.menu-nav-item:hover {
+  background: var(--surface-container);
+}
+.menu-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.menu-nav-title {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--on-surface);
+}
+.menu-nav-desc {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Courier Manager inside Drawer */
+.courier-mgr-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.courier-mgr-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+}
+.courier-mgr-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* Calendar Grid inside Drawer */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar-dow {
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  padding: var(--space-xs) 0;
+}
+.calendar-day {
+  min-height: 42px;
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px;
+}
+.calendar-day:hover {
+  background: var(--surface-container-low);
+}
+.calendar-day.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.calendar-day.has-orders {
+  border-color: var(--tertiary);
+}
+.calendar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--rounded-full);
+  background: var(--tertiary);
+}
+.calendar-day.is-selected .calendar-dot {
+  background: var(--on-primary);
+}
+
+/* Sales bar chart */
+.bar-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.bar-track {
+  height: 12px;
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+}
+.bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--rounded-full);
+  transition: width var(--dur-long) var(--ease-out);
+}
+.bar-fill.is-ok { background: var(--tertiary); }
+.bar-fill.is-warn { background: var(--warning); }
+
+/* Stepper & Live Client Tracker */
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.stepper-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--primary);
+  background: var(--background);
+  color: var(--primary);
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.25rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.stepper-btn:hover {
+  background: var(--primary-container);
+}
+.tracker-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+.tracker-step {
+  padding: var(--space-sm);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+.tracker-step.is-done {
+  background: var(--positive-container);
+  border-color: var(--tertiary);
+  color: var(--on-positive-container);
+}
+.tracker-step.is-current {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.empty-state {
+  background: var(--background);
+  border: 1px dashed var(--outline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  color: var(--on-surface-variant);
+}
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+  .app-container {
+    padding: var(--space-sm) var(--space-sm) var(--space-xl);
+  }
+  .header-inner {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .view-tab {
+    font-size: 0.8rem;
+    padding: var(--space-xs);
+  }
+  .order-compact-bar {
+    gap: 6px;
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .order-num-badge {
+    min-width: 30px;
+    height: 26px;
+    font-size: 0.8rem;
+  }
+  .order-client-name {
+    font-size: 0.9rem;
+  }
+  .order-inline-kilos {
+    font-size: 0.8rem;
+  }
+  .order-inline-price {
+    font-size: 0.875rem;
+  }
+  .map-pin-btn {
+    min-width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+  .status-chip {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-eyebrow">
+          <span class="kicker" id="header-view-badge">Panel Administrador</span>
+          <span class="price-pill" id="header-price-pill">Masa · $28 / kg</span>
+        </div>
+        <h1 class="app-title">Masas Don Rubén 40</h1>
+        <p class="app-subtitle">Venta exclusiva de masa fresca por kilo · Gestión y reparto en vivo</p>
+      </div>
+      <button type="button" class="menu-trigger" id="btn-open-menu" onclick="openDrawer('menu')" aria-label="Abrir menú lateral" aria-expanded="false" aria-controls="side-drawer">
+        <span class="menu-trigger-bar" aria-hidden="true"></span>
+        <span class="menu-trigger-bar" aria-hidden="true"></span>
+        <span class="menu-trigger-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- View Switcher Bar -->
+    <section class="link-bar" aria-label="Acceso simulado por enlace">
+      <div class="link-bar-top">
+        <span class="link-bar-label">
+          <i data-lucide="link-2" aria-hidden="true" style="width: 14px; height: 14px;"></i>
+          Vista por enlace simulado
+        </span>
+        <span class="sim-url-preview" id="sim-url-preview">masasdonruben.app/?vista=admin</span>
+      </div>
+      <div class="view-tabs" role="tablist" aria-label="Cambiar vista de la aplicación">
+        <button type="button" class="view-tab" role="tab" id="tab-admin" aria-selected="true" onclick="switchView('admin')">
+          <i data-lucide="clipboard-list" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Administrador</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" id="tab-courier" aria-selected="false" onclick="switchView('courier')">
+          <i data-lucide="bike" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Mensajero</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" id="tab-client" aria-selected="false" onclick="switchView('client')">
+          <i data-lucide="shopping-bag" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Pedidos Cliente</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: ADMINISTRADOR -->
+    <section id="view-admin" aria-label="Panel de Administrador">
+      <div class="kpi-grid" id="admin-kpis"></div>
+
+      <div class="toolbar-row">
+        <h2 class="section-heading">Pedidos de Masa del Día</h2>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-toggle-fixed-clients" onclick="toggleFixedClientsPanel()">
+            <i data-lucide="users" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+            <span>Clientes Fijos</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-toggle-new-order" onclick="toggleAdminNewOrder()">
+            <i data-lucide="plus" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+            <span>+ Nuevo cliente</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Panel: Clientes Fijos -->
+      <div class="section-card hidden" id="admin-fixed-clients-card">
+        <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+          <div>
+            <h3 class="section-heading" style="font-size: var(--subhead-size);">Clientes Fijos · Tarifario preferencial</h3>
+            <p class="kpi-caption">Nombre completo, pin directo a Google Maps y recuadro rápido para agregar al pedido de hoy.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleNewFixedClientForm()">+ Nuevo fijo</button>
+            <button type="button" class="btn btn-subtle btn-sm" onclick="toggleFixedClientsPanel(false)">Cerrar</button>
+          </div>
+        </div>
+
+        <!-- Inline New Fixed Client Form -->
+        <div class="add-today-box hidden" id="new-fixed-client-form-box" style="margin-bottom: var(--space-md); padding: var(--space-md);">
+          <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+            <strong style="font-family: var(--font-headline);">Registrar Cliente Fijo</strong>
+            <button type="button" class="btn btn-subtle btn-sm" onclick="toggleNewFixedClientForm(false)">Cancelar</button>
+          </div>
+          <form id="fixed-client-form" onsubmit="submitNewFixedClient(event)" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label" for="fc-name">Nombre completo del cliente</label>
+                <input class="field-input" type="text" id="fc-name" placeholder="Ej. Tortillería San Mateo" required>
+                <span class="field-error" id="err-fc-name"></span>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="fc-phone">Teléfono / WhatsApp</label>
+                <input class="field-input" type="tel" id="fc-phone" placeholder="Ej. 55 4128 9034" required>
+                <span class="field-error" id="err-fc-phone"></span>
+              </div>
+              <div class="form-field full">
+                <label class="field-label" for="fc-address">Dirección completa</label>
+                <input class="field-input" type="text" id="fc-address" placeholder="Calle, número, colonia" required>
+                <span class="field-error" id="err-fc-address"></span>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="fc-pluscode">Plus Code de Google Maps</label>
+                <input class="field-input" type="text" id="fc-pluscode" placeholder="Ej. 865P+VX">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="fc-coords">Coordenadas GPS (1 clic)</label>
+                <div class="inline-input-action">
+                  <input class="field-input" type="text" id="fc-coords" placeholder="19.4326, -99.1332">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="captureGpsToFields('fc-coords', 'fc-pluscode')" style="flex-shrink: 0;">GPS</button>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="fc-rate">Tarifa preferencial ($ / kg)</label>
+                <input class="field-input" type="number" id="fc-rate" min="1" max="500" step="0.5" value="26">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="fc-kilos">Kilos habituales</label>
+                <input class="field-input" type="number" id="fc-kilos" min="0.5" max="200" step="0.5" value="5">
+              </div>
+            </div>
+            <div style="margin-top: var(--space-md); display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">Guardar Cliente Fijo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="fixed-clients-grid" id="fixed-clients-list"></div>
+      </div>
+
+      <!-- Inline Form: + Nuevo cliente / pedido -->
+      <div class="section-card hidden" id="admin-new-order-card">
+        <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+          <h3 class="section-heading" style="font-size: var(--subhead-size);">Registrar nuevo cliente / pedido de Masa</h3>
+          <button type="button" class="btn btn-subtle btn-sm" onclick="toggleAdminNewOrder(false)">Cerrar</button>
+        </div>
+        <form id="admin-order-form" onsubmit="submitAdminOrder(event)" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field-label" for="adm-client">Nombre completo del cliente</label>
+              <input class="field-input" type="text" id="adm-client" placeholder="Ej. Sra. Carmen Vázquez" oninput="prefillClientTariff(this.value)" required>
+              <span class="field-error" id="err-adm-client"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-phone">Teléfono / WhatsApp</label>
+              <input class="field-input" type="tel" id="adm-phone" placeholder="Ej. 55 4128 9034" required>
+              <span class="field-error" id="err-adm-phone"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-kilos">Kilos de Masa</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" onclick="stepKilos('adm-kilos', -0.5, 'adm-live-total')" aria-label="Restar medio kilo">−</button>
+                <input class="field-input" type="number" id="adm-kilos" min="0.5" max="200" step="0.5" value="2" oninput="updateLiveTotal('adm-kilos', 'adm-live-total')" required>
+                <button type="button" class="stepper-btn" onclick="stepKilos('adm-kilos', 0.5, 'adm-live-total')" aria-label="Sumar medio kilo">+</button>
+              </div>
+              <div class="kilo-quick-row">
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('adm-kilos', 1, 'adm-live-total')">1 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('adm-kilos', 2, 'adm-live-total')">2 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('adm-kilos', 3, 'adm-live-total')">3 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('adm-kilos', 5, 'adm-live-total')">5 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('adm-kilos', 10, 'adm-live-total')">10 kg</button>
+              </div>
+              <span class="field-error" id="err-adm-kilos"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-rate">Tarifa por kilo ($ MXN)</label>
+              <input class="field-input" type="number" id="adm-rate" min="1" max="500" step="0.5" value="28" oninput="updateLiveTotal('adm-kilos', 'adm-live-total')">
+              <label style="display: flex; align-items: center; gap: var(--space-xs); font-size: 0.85rem; margin-top: var(--space-xs); cursor: pointer;">
+                <input type="checkbox" id="adm-save-rate" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                <span>Guardar tarifa preferencial para este cliente</span>
+              </label>
+            </div>
+            <div class="form-field full">
+              <label class="field-label" for="adm-address">Dirección completa de entrega</label>
+              <input class="field-input" type="text" id="adm-address" placeholder="Calle, número exterior/interior, colonia" required>
+              <span class="field-error" id="err-adm-address"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-pluscode">Plus Code de Google Maps</label>
+              <input class="field-input" type="text" id="adm-pluscode" placeholder="Ej. 865P+VX">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-coords">Coordenadas GPS (1 clic)</label>
+              <div class="inline-input-action">
+                <input class="field-input" type="text" id="adm-coords" placeholder="19.4326, -99.1332">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="captureGpsToFields('adm-coords', 'adm-pluscode')" style="flex-shrink: 0;">Usar GPS</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-location">Referencia de ubicación</label>
+              <input class="field-input" type="text" id="adm-location" placeholder="Ej. Col. Centro, frente al parque">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-channel">Canal de pedido</label>
+              <select class="field-select" id="adm-channel">
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Teléfono">Teléfono</option>
+                <option value="Mostrador">Mostrador</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-payment">Método de pago</label>
+              <select class="field-select" id="adm-payment">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="adm-courier">Mensajero asignado</label>
+              <select class="field-select" id="adm-courier"></select>
+            </div>
+            <div class="form-field full">
+              <div class="live-total-box">
+                <div>
+                  <div class="kpi-label">Total calculado</div>
+                  <div style="font-size: 0.85rem; color: var(--on-primary-container);" id="adm-live-breakdown">2 kg de Masa × $28 / kg</div>
+                </div>
+                <div class="live-total-amount" id="adm-live-total">$56</div>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar-row" style="margin-top: var(--space-md); margin-bottom: 0;">
+            <button type="button" class="btn btn-subtle" onclick="toggleAdminNewOrder(false)">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar pedido</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Status Filter Strip -->
+      <div class="filter-strip" id="admin-filters" role="group" aria-label="Filtrar pedidos por estado"></div>
+
+      <div class="swipe-hint-bar">
+        <span>Desliza un cliente a la derecha para borrar y renumerar (#1, #2, #3…)</span>
+        <span>Toca 📍 para abrir Google Maps</span>
+      </div>
+
+      <!-- Compact Horizontal Order Rows -->
+      <div class="orders-list" id="admin-orders-list"></div>
+    </section>
+
+    <!-- VIEW 2: MENSAJERO -->
+    <section id="view-courier" class="hidden" aria-label="Vista del Mensajero">
+      <div class="section-card" style="border-left: var(--status-bar-width) solid var(--primary);">
+        <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+          <div>
+            <span class="kicker">Enlace de reparto activo</span>
+            <h2 class="section-heading" style="margin-top: var(--space-xs);">Hoja de Ruta · Mensajero</h2>
+          </div>
+        </div>
+        <div class="form-field" style="max-width: 340px;">
+          <label class="field-label" for="courier-selector">Filtrar por mensajero</label>
+          <select class="field-select" id="courier-selector" onchange="setCourierFilter(this.value)"></select>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="courier-kpis"></div>
+
+      <div class="toolbar-row">
+        <h3 class="section-heading" style="font-size: var(--subhead-size);">Entregas asignadas (#1, #2…)</h3>
+        <span class="kpi-caption">Toca 📍 para ir al mapa o toca la fila para confirmar entrega y pago</span>
+      </div>
+
+      <div class="orders-list" id="courier-orders-list"></div>
+    </section>
+
+    <!-- VIEW 3: TOMA DE PEDIDOS DE CLIENTES -->
+    <section id="view-client" class="hidden" aria-label="Portal de Toma de Pedidos de Clientes">
+      <div class="section-card" style="border-left: var(--status-bar-width) solid var(--tertiary);">
+        <span class="kicker" style="background: var(--positive-container); color: var(--on-positive-container);">Portal directo para clientes</span>
+        <h2 class="section-heading" style="margin-top: var(--space-xs);">Haz tu pedido de Masa fresca</h2>
+        <p class="app-subtitle" id="client-price-banner">Producto único: Masa de nixtamal fresca por kilo a $28 / kg · Entrega a domicilio.</p>
+
+        <form id="client-order-form" onsubmit="submitClientOrder(event)" style="margin-top: var(--space-md);" novalidate>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label class="field-label" for="cli-kilos">¿Cuántos kilos de Masa necesitas?</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" onclick="stepKilos('cli-kilos', -0.5, 'cli-live-total')" aria-label="Restar medio kilo">−</button>
+                <input class="field-input" type="number" id="cli-kilos" min="0.5" max="100" step="0.5" value="2" oninput="updateLiveTotal('cli-kilos', 'cli-live-total')" required>
+                <button type="button" class="stepper-btn" onclick="stepKilos('cli-kilos', 0.5, 'cli-live-total')" aria-label="Sumar medio kilo">+</button>
+              </div>
+              <div class="kilo-quick-row">
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('cli-kilos', 1, 'cli-live-total')">1 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('cli-kilos', 2, 'cli-live-total')">2 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('cli-kilos', 3, 'cli-live-total')">3 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('cli-kilos', 5, 'cli-live-total')">5 kg</button>
+                <button type="button" class="kilo-chip" onclick="setQuickKilos('cli-kilos', 10, 'cli-live-total')">10 kg</button>
+              </div>
+              <span class="field-error" id="err-cli-kilos"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="cli-name">Tu nombre completo</label>
+              <input class="field-input" type="text" id="cli-name" placeholder="Ej. Patricia Luna" required>
+              <span class="field-error" id="err-cli-name"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="cli-phone">Teléfono / WhatsApp</label>
+              <input class="field-input" type="tel" id="cli-phone" placeholder="10 dígitos para avisarte al llegar" required>
+              <span class="field-error" id="err-cli-phone"></span>
+            </div>
+            <div class="form-field full">
+              <label class="field-label" for="cli-address">Dirección de entrega</label>
+              <input class="field-input" type="text" id="cli-address" placeholder="Calle, número, colonia y entre calles" required>
+              <span class="field-error" id="err-cli-address"></span>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="cli-pluscode">Plus Code o referencia</label>
+              <input class="field-input" type="text" id="cli-pluscode" placeholder="Ej. 865P+VX o casa azul">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="cli-coords">Ubicación GPS (opcional, 1 clic)</label>
+              <div class="inline-input-action">
+                <input class="field-input" type="text" id="cli-coords" placeholder="19.4326, -99.1332">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="captureGpsToFields('cli-coords', 'cli-pluscode')" style="flex-shrink: 0;">Mi GPS</button>
+              </div>
+            </div>
+            <div class="form-field full">
+              <label class="field-label" for="cli-payment">¿Cómo vas a pagar?</label>
+              <select class="field-select" id="cli-payment">
+                <option value="Efectivo">Efectivo al recibir</option>
+                <option value="Transferencia">Transferencia bancaria</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <div class="live-total-box">
+                <div>
+                  <div class="kpi-label">Total a pagar</div>
+                  <div style="font-size: 0.85rem; color: var(--on-primary-container);" id="cli-live-breakdown">2 kg de Masa × $28 / kg</div>
+                </div>
+                <div class="live-total-amount" id="cli-live-total">$56</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: var(--space-md);">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i data-lucide="send" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+              <span>Enviar mi pedido de Masa</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-card" id="client-tracker-card"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Slide-over Menú Lateral (☰) -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside class="side-drawer" id="side-drawer" aria-label="Menú lateral de configuración y herramientas" aria-hidden="true">
+  <div class="drawer-header">
+    <div style="display: flex; align-items: center; gap: var(--space-sm);">
+      <button type="button" class="btn btn-subtle btn-sm hidden" id="drawer-back-btn" onclick="openDrawer('menu')">
+        <i data-lucide="arrow-left" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+        <span>Menú</span>
+      </button>
+      <h2 class="drawer-title" id="drawer-title">Menú principal</h2>
+    </div>
+    <button type="button" class="btn btn-subtle btn-sm" onclick="closeDrawer()" aria-label="Cerrar menú lateral">
+      <i data-lucide="x" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+    </button>
+  </div>
+
+  <div class="drawer-body" id="drawer-body">
+    <!-- Panel: Menú principal -->
+    <div id="drawer-panel-menu" class="menu-nav-list">
+      <button type="button" class="menu-nav-item" onclick="openDrawer('link-courier')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Enviar enlace a mensajero</span>
+          <span class="menu-nav-desc">Compartir ruta, agregar, editar o quitar mensajeros</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <button type="button" class="menu-nav-item" onclick="openDrawer('link-client')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Enviar enlace a cliente</span>
+          <span class="menu-nav-desc">Enlace directo y WhatsApp para toma de pedidos</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <button type="button" class="menu-nav-item" onclick="openDrawer('pricing')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Configuración de precio por kilo</span>
+          <span class="menu-nav-desc" id="menu-price-desc">Precio base actual: $28 / kg · Tarifario preferencial</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <button type="button" class="menu-nav-item" onclick="openDrawer('calendar')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Calendario</span>
+          <span class="menu-nav-desc">Agenda de pedidos, jornadas y entregas por fecha</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <button type="button" class="menu-nav-item" onclick="openDrawer('sales')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Resumen de ventas</span>
+          <span class="menu-nav-desc">Kilos vendidos, ingresos, efectivo y transferencia</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <button type="button" class="menu-nav-item" onclick="openDrawer('history')">
+        <div class="menu-nav-text">
+          <span class="menu-nav-title">Historial</span>
+          <span class="menu-nav-desc">Entregas completadas y archivo de jornadas</span>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
+      </button>
+    </div>
+
+    <!-- Panel: Enviar enlace a mensajero + Gestión de mensajeros -->
+    <div id="drawer-panel-link-courier" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-md);">
+      <div class="section-card" style="margin-bottom: 0;">
+        <p style="margin-top: 0; color: var(--on-surface-variant);">
+          Comparte la hoja de ruta con tus repartidores por WhatsApp o enlace directo.
+        </p>
+        <div class="form-field" style="margin-bottom: var(--space-md);">
+          <label class="field-label" for="drawer-courier-pick">Mensajero destinatario</label>
+          <select class="field-select" id="drawer-courier-pick" onchange="updateCourierLinkPreview()"></select>
+        </div>
+        <div class="detail-box" style="margin-bottom: var(--space-md);">
+          <div class="detail-box-label">Enlace simulado de reparto</div>
+          <div class="detail-box-value" id="drawer-courier-url" style="color: var(--primary);">masasdonruben.app/?vista=mensajero</div>
+          <div id="drawer-courier-count" style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 4px;"></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+          <button type="button" class="btn btn-primary" onclick="copyCourierLinkMessage()">
+            <i data-lucide="copy" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+            <span>Copiar mensaje y enlace</span>
+          </button>
+          <a class="btn btn-ok" id="btn-wa-courier" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+            <i data-lucide="message-circle" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+            <span>Enviar por WhatsApp</span>
+          </a>
+          <button type="button" class="btn btn-secondary" onclick="simulateOpenCourierLink()">
+            <i data-lucide="external-link" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+            <span>Simular apertura de enlace Mensajero</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Gestión de Mensajeros: Agregar, Editar, Eliminar -->
+      <div class="section-card" style="margin-bottom: 0;">
+        <h3 class="section-heading" style="font-size: var(--subhead-size); margin-bottom: var(--space-sm);">Gestión de Mensajeros</h3>
+        <div class="inline-input-action" style="margin-bottom: var(--space-md);">
+          <div class="form-field" style="flex: 1;">
+            <label class="field-label" for="new-courier-name">Nuevo mensajero</label>
+            <input class="field-input" type="text" id="new-courier-name" placeholder="Ej. Pedro Ramírez">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addCourier()">Agregar</button>
+        </div>
+        <span class="field-error" id="err-courier-mgr"></span>
+        <div class="courier-mgr-list" id="courier-mgr-list"></div>
+      </div>
+    </div>
+
+    <!-- Panel: Enviar enlace a cliente -->
+    <div id="drawer-panel-link-client" class="section-card hidden" style="margin-bottom: 0;">
+      <p style="margin-top: 0; color: var(--on-surface-variant);">
+        Envía este enlace a tus clientes para que soliciten kilos de Masa y vean el seguimiento en vivo.
+      </p>
+      <div class="detail-box" style="margin-bottom: var(--space-md);">
+        <div class="detail-box-label">Enlace del portal de clientes</div>
+        <div class="detail-box-value" style="color: var(--primary);">masasdonruben.app/?vista=cliente</div>
+      </div>
+      <div class="detail-box" style="margin-bottom: var(--space-md);">
+        <div class="detail-box-label">Vista previa del mensaje</div>
+        <div id="drawer-client-msg-preview" style="font-size: 0.875rem; color: var(--on-surface);"></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <button type="button" class="btn btn-primary" onclick="copyClientLinkMessage()">
+          <i data-lucide="copy" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+          <span>Copiar enlace y mensaje</span>
+        </button>
+        <a class="btn btn-ok" id="btn-wa-client" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          <i data-lucide="message-circle" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+          <span>Compartir por WhatsApp</span>
+        </a>
+        <button type="button" class="btn btn-secondary" onclick="closeDrawer(); switchView('client');">
+          <i data-lucide="shopping-bag" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+          <span>Simular apertura de Portal Cliente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel: Configuración de precio por kilo + Tarifario preferencial -->
+    <div id="drawer-panel-pricing" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-md);">
+      <div class="section-card" style="margin-bottom: 0;">
+        <p style="margin-top: 0; color: var(--on-surface-variant);">
+          Producto único: <strong>Masa</strong>. Ajusta el precio base por kilogramo.
+        </p>
+        <div class="form-field" style="margin-bottom: var(--space-md);">
+          <label class="field-label" for="cfg-price-input">Precio base por kilo de Masa ($ MXN)</label>
+          <input class="field-input" type="number" id="cfg-price-input" min="1" max="500" step="0.5" value="28">
+          <div class="kilo-quick-row">
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(24)">$24</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(26)">$26</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(28)">$28</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(30)">$30</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(32)">$32</button>
+          </div>
+          <span class="field-error" id="err-cfg-price"></span>
+        </div>
+        <div class="form-field" style="margin-bottom: var(--space-md);">
+          <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
+            <input type="checkbox" id="cfg-recalc-pending" style="width: 20px; height: 20px; accent-color: var(--primary);">
+            <span style="font-size: 0.9375rem;">Recalcular pedidos <strong>Pendientes</strong> sin tarifa preferencial</span>
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="savePriceConfig()">Guardar precio base por kilo</button>
+      </div>
+
+      <div class="section-card" style="margin-bottom: 0;">
+        <h3 class="section-heading" style="font-size: var(--subhead-size); margin-bottom: var(--space-xs);">Tarifario preferencial por cliente</h3>
+        <p class="kpi-caption" style="margin-bottom: var(--space-sm);">Tarifas personalizadas guardadas por cliente.</p>
+        <div id="drawer-tariff-list" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+      </div>
+    </div>
+
+    <!-- Panel: Calendario -->
+    <div id="drawer-panel-calendar" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+
+    <!-- Panel: Resumen de ventas -->
+    <div id="drawer-panel-sales" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+
+    <!-- Panel: Historial -->
+    <div id="drawer-panel-history" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+  </div>
+</aside>
+
+<!-- Toast Notification -->
+<div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+<api-shim></api-shim>
+<script>
+const LOCAL_STORAGE_KEY = 'masas_don_ruben_v40_app_state';
+const CLIENT_PALETTE_SIZE = 6;
+
+const DEFAULT_STATE = {
+  pricePerKilo: 28,
+  activeView: 'admin',
+  statusFilter: 'all',
+  courierFilter: 'all',
+  expandedOrderId: null,
+  lastClientOrderId: 'ord-3',
+  nextOrderNum: 7,
+  selectedCalDate: '2026-12-18',
+  calYear: 2026,
+  calMonth: 11, // 0-indexed: 11 = Diciembre
+  couriers: [`Carlos Méndez`, `Jorge Ruiz`, `Luis Hernández`],
+  clientTariffs: {
+    'Taquería El Güero': 26,
+    'Fonda La Esperanza': 26.5,
+    'Antojitos Lupita': 27,
+    'Comedor Doña Tere': 26
+  },
+  fixedClients: [
+    {
+      id: `fc-1`,
+      name: `Taquería El Güero`,
+      phone: `55 8392 1104`,
+      address: `Av. Juárez #89, Local B, Col. Reforma`,
+      location: `Esquina con calle Zaragoza, toldo rojo`,
+      plusCode: `865P+VX`,
+      coords: `19.4361, -99.1410`,
+      ratePerKilo: 26,
+      defaultKilos: 15
+    },
+    {
+      id: `fc-2`,
+      name: `Fonda La Esperanza`,
+      phone: `55 6190 4421`,
+      address: `Calle Allende #402, Col. Las Flores`,
+      location: `Junto a la farmacia de esquina`,
+      plusCode: `866Q+3M`,
+      coords: `19.4402, -99.1365`,
+      ratePerKilo: 26.5,
+      defaultKilos: 10
+    },
+    {
+      id: `fc-3`,
+      name: `Antojitos Lupita`,
+      phone: `55 5520 3319`,
+      address: `Calle Guerrero #120, Col. Independencia`,
+      location: `A dos locales de la panadería`,
+      plusCode: `864M+8H`,
+      coords: `19.4271, -99.1449`,
+      ratePerKilo: 27,
+      defaultKilos: 8
+    },
+    {
+      id: `fc-4`,
+      name: `Comedor Doña Tere`,
+      phone: `55 7104 2288`,
+      address: `Calle Bravo #72, Col. Centro`,
+      location: `Frente a la papelería central`,
+      plusCode: `865R+4F`,
+      coords: `19.4335, -99.1312`,
+      ratePerKilo: 26,
+      defaultKilos: 12
+    }
+  ],
+  orders: [
+    {
+      id: `ord-1`,
+      orderNum: 1,
+      colorSlot: 0,
+      client: `Sra. Carmen Vázquez`,
+      kilos: 5,
+      pricePerKilo: 28,
+      total: 140,
+      status: `Pendiente`,
+      address: `Calle Hidalgo #214, Col. Centro`,
+      location: `A media cuadra del Mercado Municipal`,
+      plusCode: `865P+WX`,
+      coords: `19.4326, -99.1332`,
+      phone: `55 4128 9034`,
+      payment: `Efectivo`,
+      channel: `WhatsApp`,
+      courier: `Carlos Méndez`,
+      podPin: `4812`,
+      dateISO: `2026-12-18`,
+      createdAt: `07:45`
+    },
+    {
+      id: `ord-2`,
+      orderNum: 2,
+      colorSlot: 1,
+      client: `Taquería El Güero`,
+      kilos: 15,
+      pricePerKilo: 26,
+      total: 390,
+      status: `En camino`,
+      address: `Av. Juárez #89, Local B, Col. Reforma`,
+      location: `Esquina con calle Zaragoza, toldo rojo`,
+      plusCode: `865P+VX`,
+      coords: `19.4361, -99.1410`,
+      phone: `55 8392 1104`,
+      payment: `Transferencia`,
+      channel: `Teléfono`,
+      courier: `Carlos Méndez`,
+      podPin: `9204`,
+      dateISO: `2026-12-18`,
+      createdAt: `08:05`
+    },
+    {
+      id: `ord-3`,
+      orderNum: 3,
+      colorSlot: 2,
+      client: `Doña Estela Ramos`,
+      kilos: 3.5,
+      pricePerKilo: 28,
+      total: 98,
+      status: `En camino`,
+      address: `Privada Morelos #18, Barrio San Juan`,
+      location: `Portón café frente a la capilla`,
+      plusCode: `864Q+9C`,
+      coords: `19.4294, -99.1288`,
+      phone: `55 2741 6650`,
+      payment: `Efectivo`,
+      channel: `Enlace Cliente`,
+      courier: `Jorge Ruiz`,
+      podPin: `3157`,
+      dateISO: `2026-12-18`,
+      createdAt: `08:20`
+    },
+    {
+      id: `ord-4`,
+      orderNum: 4,
+      colorSlot: 3,
+      client: `Fonda La Esperanza`,
+      kilos: 10,
+      pricePerKilo: 26.5,
+      total: 265,
+      status: `Entregado`,
+      address: `Calle Allende #402, Col. Las Flores`,
+      location: `Junto a la farmacia de esquina`,
+      plusCode: `866Q+3M`,
+      coords: `19.4402, -99.1365`,
+      phone: `55 6190 4421`,
+      payment: `Efectivo`,
+      channel: `Mostrador`,
+      courier: `Jorge Ruiz`,
+      podPin: `7740`,
+      dateISO: `2026-12-18`,
+      createdAt: `07:15`,
+      deliveredAt: `07:52`
+    },
+    {
+      id: `ord-5`,
+      orderNum: 5,
+      colorSlot: 4,
+      client: `Sr. Javier Morales`,
+      kilos: 2,
+      pricePerKilo: 28,
+      total: 56,
+      status: `Pendiente`,
+      address: `Calz. Guadalupe #55, Int. 3, Col. Tepeyac`,
+      location: `Edificio blanco, timbre 3`,
+      plusCode: `866R+5W`,
+      coords: `19.4440, -99.1251`,
+      phone: `55 3901 7782`,
+      payment: `Transferencia`,
+      channel: `WhatsApp`,
+      courier: `Luis Hernández`,
+      podPin: `6083`,
+      dateISO: `2026-12-18`,
+      createdAt: `08:38`
+    },
+    {
+      id: `ord-6`,
+      orderNum: 6,
+      colorSlot: 5,
+      client: `Antojitos Lupita`,
+      kilos: 8,
+      pricePerKilo: 27,
+      total: 216,
+      status: `Entregado`,
+      address: `Calle Guerrero #120, Col. Independencia`,
+      location: `A dos locales de la panadería`,
+      plusCode: `864M+8H`,
+      coords: `19.4271, -99.1449`,
+      phone: `55 5520 3319`,
+      payment: `Efectivo`,
+      channel: `Teléfono`,
+      courier: `Luis Hernández`,
+      podPin: `1945`,
+      dateISO: `2026-12-18`,
+      createdAt: `07:05`,
+      deliveredAt: `07:40`
+    }
+  ],
+  history: [
+    {
+      id: `hist-101`,
+      orderNum: 18,
+      client: `Comedor Doña Tere`,
+      kilos: 12,
+      total: 312,
+      payment: `Efectivo`,
+      courier: `Carlos Méndez`,
+      dateISO: `2026-12-17`,
+      dateLabel: `17 dic · 09:15`,
+      address: `Calle Bravo #72, Col. Centro`
+    },
+    {
+      id: `hist-102`,
+      orderNum: 17,
+      client: `Familia Ortega Ruiz`,
+      kilos: 4,
+      total: 112,
+      payment: `Transferencia`,
+      courier: `Jorge Ruiz`,
+      dateISO: `2026-12-17`,
+      dateLabel: `17 dic · 08:40`,
+      address: `Av. Revolución #311, Col. Jardín`
+    },
+    {
+      id: `hist-103`,
+      orderNum: 16,
+      client: `Cenaduría El Portal`,
+      kilos: 20,
+      total: 560,
+      payment: `Efectivo`,
+      courier: `Luis Hernández`,
+      dateISO: `2026-12-16`,
+      dateLabel: `16 dic · 07:30`,
+      address: `Portal Hidalgo #5, Centro`
+    }
+  ]
+};
+
+let appState = cloneState(DEFAULT_STATE);
+let currentDrawerSection = 'menu';
+let editingCourierIdx = -1;
+let toastTimer = null;
+
+function cloneState(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function formatCurrency(num) {
+  const value = Math.round((Number(num) || 0) * 100) / 100;
+  return Number.isInteger(value)
+    ? '$' + value.toLocaleString('es-MX')
+    : '$' + value.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatKilos(kilos) {
+  const num = Number(kilos) || 0;
+  return Number.isInteger(num) ? `${num} kg` : `${num.toFixed(1)} kg`;
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildMapHref(obj) {
+  const coords = (obj && obj.coords) ? String(obj.coords).trim() : '';
+  const plusCode = (obj && obj.plusCode) ? String(obj.plusCode).trim() : '';
+  const address = (obj && obj.address) ? String(obj.address).trim() : '';
+  const query = coords || plusCode || address || '19.4326,-99.1332';
+  return `https://maps.google.com/?q=${encodeURIComponent(query)}`;
+}
+
+function buildWhatsAppHref(phone, text) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  const mxPhone = digits.length === 10 ? `52${digits}` : digits;
+  const base = mxPhone ? `https://wa.me/${mxPhone}` : `https://wa.me/`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
+
+function generatePlusCodeApprox(lat, lng) {
+  const chars = '23456789CFGHJMPQRVWX';
+  const a = Math.abs(Math.round(lat * 1000));
+  const b = Math.abs(Math.round(lng * 1000));
+  return `${chars[a % 20]}${chars[(a + 3) % 20]}${chars[b % 20]}${chars[(b + 7) % 20]}+${chars[(a + b) % 20]}${chars[(a * 2 + b) % 20]}`;
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast-banner');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() {
+    toast.classList.remove('is-visible');
+  }, 2600);
+}
+
+async function persistState() {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+  } catch (err) {}
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState(cloneState(appState));
+    }
+  } catch (err) {}
+}
+
+async function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.orders)) {
+        appState = Object.assign(cloneState(DEFAULT_STATE), parsed);
+        return;
+      }
+    }
+  } catch (err) {}
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object' && Array.isArray(saved.orders)) {
+        appState = Object.assign(cloneState(DEFAULT_STATE), saved);
+        return;
+      }
+    }
+  } catch (err) {}
+  appState = cloneState(DEFAULT_STATE);
+}
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function reindexOrders() {
+  appState.orders.forEach(function(order, idx) {
+    order.orderNum = idx + 1;
+    order.colorSlot = idx % CLIENT_PALETTE_SIZE;
+  });
+  appState.nextOrderNum = appState.orders.length + 1;
+}
+
+function assignNonContiguousColors(ordersList) {
+  let prevSlot = -1;
+  return ordersList.map(function(order, idx) {
+    let slot = typeof order.colorSlot === 'number'
+      ? ((order.colorSlot % CLIENT_PALETTE_SIZE) + CLIENT_PALETTE_SIZE) % CLIENT_PALETTE_SIZE
+      : (idx % CLIENT_PALETTE_SIZE);
+    if (slot === prevSlot) {
+      slot = (slot + 1) % CLIENT_PALETTE_SIZE;
+    }
+    prevSlot = slot;
+    return { order: order, slot: slot };
+  });
+}
+
+function getClientRate(clientName) {
+  const key = String(clientName || '').trim();
+  if (appState.clientTariffs && typeof appState.clientTariffs[key] === 'number') {
+    return appState.clientTariffs[key];
+  }
+  const fixed = (appState.fixedClients || []).find(function(fc) {
+    return fc.name.toLowerCase() === key.toLowerCase();
+  });
+  return fixed ? Number(fixed.ratePerKilo) : appState.pricePerKilo;
+}
+
+function switchView(viewName) {
+  appState.activeView = viewName;
+  appState.expandedOrderId = null;
+  renderApp();
+  persistState();
+}
+
+function setStatusFilter(filterVal) {
+  appState.statusFilter = filterVal;
+  renderAdminView();
+  persistState();
+}
+
+function setCourierFilter(courierVal) {
+  appState.courierFilter = courierVal;
+  renderCourierView();
+  persistState();
+}
+
+function toggleOrderExpand(orderId) {
+  appState.expandedOrderId = (appState.expandedOrderId === orderId) ? null : orderId;
+  if (appState.activeView === 'admin') {
+    renderAdminOrders();
+  } else if (appState.activeView === 'courier') {
+    renderCourierOrders();
+  }
+  refreshIcons();
+}
+
+function updateOrderStatus(orderId, newStatus) {
+  const order = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!order) return;
+  order.status = newStatus;
+  if (newStatus === 'Entregado') {
+    const now = new Date();
+    order.deliveredAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+  renderApp();
+  persistState();
+  showToast(`Pedido #${order.orderNum} marcado como ${newStatus}`);
+}
+
+function toggleOrderTransferPayment(orderId, isTransfer) {
+  const order = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!order) return;
+  order.payment = isTransfer ? `Transferencia` : `Efectivo`;
+  renderApp();
+  persistState();
+  showToast(`Pedido #${order.orderNum}: pago en ${order.payment}`);
+}
+
+function assignOrderCourier(orderId, courierName) {
+  const order = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!order) return;
+  order.courier = courierName;
+  renderApp();
+  persistState();
+  showToast(`Pedido #${order.orderNum} asignado a ${courierName}`);
+}
+
+function confirmCourierDelivery(orderId) {
+  const pinInput = document.getElementById(`pod-pin-${orderId}`);
+  const transferChk = document.getElementById(`transfer-chk-${orderId}`);
+  const order = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!order) return;
+  if (pinInput && pinInput.value.trim().length > 0 && pinInput.value.trim().length < 4) {
+    const errEl = document.getElementById(`pod-err-${orderId}`);
+    if (errEl) errEl.textContent = `Ingresa los 4 dígitos o déjalo vacío para entrega directa.`;
+    return;
+  }
+  if (transferChk) {
+    order.payment = transferChk.checked ? `Transferencia` : `Efectivo`;
+  }
+  updateOrderStatus(orderId, 'Entregado');
+}
+
+function deleteOrderAndRenumber(orderId) {
+  const target = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!target) return;
+  appState.orders = appState.orders.filter(function(o) { return o.id !== orderId; });
+  if (appState.expandedOrderId === orderId) appState.expandedOrderId = null;
+  reindexOrders();
+  renderApp();
+  persistState();
+  showToast(`Cliente borrado · Pedidos renumerados (#1 a #${appState.orders.length})`);
+}
+
+function removeOrderInline(btn, orderId) {
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Confirmar borrado`;
+    return;
+  }
+  deleteOrderAndRenumber(orderId);
+}
+
+function copyTextValue(text, label) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast(`${label} copiado`);
+    }).catch(function() {
+      showToast(`${label}: ${text}`);
+    });
+  } else {
+    showToast(`${label}: ${text}`);
+  }
+}
+
+function captureGpsToFields(coordsId, plusCodeId) {
+  const coordsEl = document.getElementById(coordsId);
+  const plusEl = document.getElementById(plusCodeId);
+  if (navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function') {
+    showToast(`Obteniendo coordenadas GPS…`);
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        const lat = Number(pos.coords.latitude).toFixed(4);
+        const lng = Number(pos.coords.longitude).toFixed(4);
+        if (coordsEl) coordsEl.value = `${lat}, ${lng}`;
+        if (plusEl && !plusEl.value.trim()) plusEl.value = generatePlusCodeApprox(Number(lat), Number(lng));
+        showToast(`GPS capturado: ${lat}, ${lng}`);
+      },
+      function() {
+        const fallbackLat = (19.4310 + Math.random() * 0.012).toFixed(4);
+        const fallbackLng = (-99.1380 + Math.random() * 0.012).toFixed(4);
+        if (coordsEl) coordsEl.value = `${fallbackLat}, ${fallbackLng}`;
+        if (plusEl && !plusEl.value.trim()) plusEl.value = generatePlusCodeApprox(Number(fallbackLat), Number(fallbackLng));
+        showToast(`Ubicación GPS local asignada: ${fallbackLat}, ${fallbackLng}`);
+      },
+      { timeout: 3500 }
+    );
+  } else {
+    const lat = `19.4332`;
+    const lng = `-99.1345`;
+    if (coordsEl) coordsEl.value = `${lat}, ${lng}`;
+    if (plusEl && !plusEl.value.trim()) plusEl.value = `865P+VX`;
+    showToast(`GPS asignado: ${lat}, ${lng}`);
+  }
+}
+
+function captureGpsToOrder(orderId) {
+  const order = appState.orders.find(function(o) { return o.id === orderId; });
+  if (!order) return;
+  if (navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function') {
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        const lat = Number(pos.coords.latitude).toFixed(4);
+        const lng = Number(pos.coords.longitude).toFixed(4);
+        order.coords = `${lat}, ${lng}`;
+        order.plusCode = generatePlusCodeApprox(Number(lat), Number(lng));
+        renderApp();
+        persistState();
+        showToast(`GPS actualizado para #${order.orderNum}`);
+      },
+      function() {
+        const lat = (19.4320 + Math.random() * 0.01).toFixed(4);
+        const lng = (-99.1360 + Math.random() * 0.01).toFixed(4);
+        order.coords = `${lat}, ${lng}`;
+        order.plusCode = generatePlusCodeApprox(Number(lat), Number(lng));
+        renderApp();
+        persistState();
+        showToast(`Coordenadas GPS actualizadas: ${order.coords}`);
+      },
+      { timeout: 3500 }
+    );
+  }
+}
+
+/* Toggle Inline Panels */
+function toggleAdminNewOrder(forceState) {
+  const card = document.getElementById('admin-new-order-card');
+  const fixedCard = document.getElementById('admin-fixed-clients-card');
+  if (!card) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : card.classList.contains('hidden');
+  if (shouldShow) {
+    if (fixedCard) fixedCard.classList.add('hidden');
+    card.classList.remove('hidden');
+    const rateInput = document.getElementById('adm-rate');
+    if (rateInput) rateInput.value = appState.pricePerKilo;
+    updateLiveTotal('adm-kilos', 'adm-live-total');
+  } else {
+    card.classList.add('hidden');
+  }
+}
+
+function toggleFixedClientsPanel(forceState) {
+  const fixedCard = document.getElementById('admin-fixed-clients-card');
+  const newCard = document.getElementById('admin-new-order-card');
+  if (!fixedCard) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : fixedCard.classList.contains('hidden');
+  if (shouldShow) {
+    if (newCard) newCard.classList.add('hidden');
+    fixedCard.classList.remove('hidden');
+    renderFixedClientsList();
+  } else {
+    fixedCard.classList.add('hidden');
+  }
+}
+
+function toggleNewFixedClientForm(forceState) {
+  const box = document.getElementById('new-fixed-client-form-box');
+  if (!box) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+  box.classList.toggle('hidden', !shouldShow);
+}
+
+function prefillClientTariff(nameVal) {
+  const rateInput = document.getElementById('adm-rate');
+  if (!rateInput) return;
+  rateInput.value = getClientRate(nameVal);
+  updateLiveTotal('adm-kilos', 'adm-live-total');
+}
+
+function stepKilos(inputId, delta, totalId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const current = parseFloat(input.value) || 0;
+  const next = Math.max(0.5, Math.min(200, Math.round((current + delta) * 2) / 2));
+  input.value = next;
+  updateLiveTotal(inputId, totalId);
+}
+
+function setQuickKilos(inputId, kilos, totalId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  input.value = kilos;
+  updateLiveTotal(inputId, totalId);
+}
+
+function updateLiveTotal(inputId, totalId) {
+  const input = document.getElementById(inputId);
+  const totalEl = document.getElementById(totalId);
+  const breakdownId = inputId === 'adm-kilos' ? 'adm-live-breakdown' : 'cli-live-breakdown';
+  const breakdownEl = document.getElementById(breakdownId);
+  if (!input || !totalEl) return;
+  const kilos = Math.max(0, parseFloat(input.value) || 0);
+  let unitPrice = appState.pricePerKilo;
+  if (inputId === 'adm-kilos') {
+    const rateEl = document.getElementById('adm-rate');
+    if (rateEl && parseFloat(rateEl.value) > 0) unitPrice = parseFloat(rateEl.value);
+  }
+  const total = kilos * unitPrice;
+  totalEl.textContent = formatCurrency(total);
+  if (breakdownEl) {
+    breakdownEl.textContent = `${formatKilos(kilos)} de Masa × ${formatCurrency(unitPrice)} / kg`;
+  }
+}
+
+/* Clientes Fijos Logic */
+function stepFixedClientKilos(fcId, delta) {
+  const input = document.getElementById(`fc-kilos-${fcId}`);
+  const fc = (appState.fixedClients || []).find(function(item) { return item.id === fcId; });
+  if (!input || !fc) return;
+  const current = parseFloat(input.value) || fc.defaultKilos || 1;
+  const next = Math.max(0.5, Math.min(200, Math.round((current + delta) * 2) / 2));
+  input.value = next;
+  fc.defaultKilos = next;
+  updateFixedClientPreview(fcId);
+  persistState();
+}
+
+function updateFixedClientPreview(fcId) {
+  const input = document.getElementById(`fc-kilos-${fcId}`);
+  const totalEl = document.getElementById(`fc-total-${fcId}`);
+  const fc = (appState.fixedClients || []).find(function(item) { return item.id === fcId; });
+  if (!input || !totalEl || !fc) return;
+  const kilos = Math.max(0.5, parseFloat(input.value) || 0.5);
+  fc.defaultKilos = kilos;
+  const rate = Number(fc.ratePerKilo) || appState.pricePerKilo;
+  totalEl.textContent = formatCurrency(kilos * rate);
+}
+
+function addFixedClientToToday(fcId) {
+  const fc = (appState.fixedClients || []).find(function(item) { return item.id === fcId; });
+  if (!fc) return;
+  const input = document.getElementById(`fc-kilos-${fcId}`);
+  const kilos = input ? Math.max(0.5, parseFloat(input.value) || fc.defaultKilos || 1) : (fc.defaultKilos || 1);
+  const rate = Number(fc.ratePerKilo) || appState.pricePerKilo;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const orderNum = appState.orders.length + 1;
+  const newOrder = {
+    id: `ord-${Date.now()}`,
+    orderNum: orderNum,
+    colorSlot: (orderNum - 1) % CLIENT_PALETTE_SIZE,
+    client: fc.name,
+    kilos: kilos,
+    pricePerKilo: rate,
+    total: Math.round(kilos * rate * 100) / 100,
+    status: `Pendiente`,
+    address: fc.address,
+    location: fc.location || `Cliente fijo`,
+    plusCode: fc.plusCode || `865P+VX`,
+    coords: fc.coords || `19.4326, -99.1332`,
+    phone: fc.phone,
+    payment: `Efectivo`,
+    channel: `Cliente Fijo`,
+    courier: appState.couriers[0] || `Sin asignar`,
+    podPin: String(1000 + ((orderNum * 791) % 8999)),
+    dateISO: appState.selectedCalDate || `2026-12-18`,
+    createdAt: `${hh}:${mm}`
+  };
+  appState.orders.push(newOrder);
+  reindexOrders();
+  renderApp();
+  persistState();
+  showToast(`${fc.name} agregado al pedido de hoy (#${newOrder.orderNum} · ${formatKilos(kilos)})`);
+}
+
+function submitNewFixedClient(event) {
+  event.preventDefault();
+  const nameEl = document.getElementById('fc-name');
+  const phoneEl = document.getElementById('fc-phone');
+  const addrEl = document.getElementById('fc-address');
+  const plusEl = document.getElementById('fc-pluscode');
+  const coordsEl = document.getElementById('fc-coords');
+  const rateEl = document.getElementById('fc-rate');
+  const kilosEl = document.getElementById('fc-kilos');
+
+  const errName = document.getElementById('err-fc-name');
+  const errPhone = document.getElementById('err-fc-phone');
+  const errAddr = document.getElementById('err-fc-address');
+  if (errName) errName.textContent = '';
+  if (errPhone) errPhone.textContent = '';
+  if (errAddr) errAddr.textContent = '';
+
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  const address = addrEl ? addrEl.value.trim() : '';
+  const rate = rateEl ? Math.max(1, parseFloat(rateEl.value) || appState.pricePerKilo) : appState.pricePerKilo;
+  const defaultKilos = kilosEl ? Math.max(0.5, parseFloat(kilosEl.value) || 2) : 2;
+
+  let hasErr = false;
+  if (!name) { if (errName) errName.textContent = `Escribe el nombre completo.`; hasErr = true; }
+  if (!phone || phone.length < 7) { if (errPhone) errPhone.textContent = `Escribe un teléfono válido.`; hasErr = true; }
+  if (!address) { if (errAddr) errAddr.textContent = `Escribe la dirección.`; hasErr = true; }
+  if (hasErr) return;
+
+  const newFc = {
+    id: `fc-${Date.now()}`,
+    name: name,
+    phone: phone,
+    address: address,
+    location: `Cliente frecuente`,
+    plusCode: (plusEl && plusEl.value.trim()) ? plusEl.value.trim() : `865P+VX`,
+    coords: (coordsEl && coordsEl.value.trim()) ? coordsEl.value.trim() : `19.4326, -99.1332`,
+    ratePerKilo: rate,
+    defaultKilos: defaultKilos
+  };
+  appState.fixedClients.push(newFc);
+  if (!appState.clientTariffs) appState.clientTariffs = {};
+  appState.clientTariffs[name] = rate;
+
+  const form = document.getElementById('fixed-client-form');
+  if (form) form.reset();
+  toggleNewFixedClientForm(false);
+  renderFixedClientsList();
+  persistState();
+  showToast(`Cliente fijo "${name}" guardado (${formatCurrency(rate)} / kg)`);
+}
+
+function updateFixedClientRate(fcId, newVal) {
+  const fc = (appState.fixedClients || []).find(function(item) { return item.id === fcId; });
+  if (!fc) return;
+  const rate = Math.max(1, parseFloat(newVal) || appState.pricePerKilo);
+  fc.ratePerKilo = rate;
+  if (!appState.clientTariffs) appState.clientTariffs = {};
+  appState.clientTariffs[fc.name] = rate;
+  renderFixedClientsList();
+  persistState();
+  showToast(`Tarifa de ${fc.name} actualizada a ${formatCurrency(rate)} / kg`);
+}
+
+function removeFixedClientInline(btn, fcId) {
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Confirmar`;
+    return;
+  }
+  appState.fixedClients = appState.fixedClients.filter(function(item) { return item.id !== fcId; });
+  renderFixedClientsList();
+  persistState();
+  showToast(`Cliente fijo eliminado`);
+}
+
+function renderFixedClientsList() {
+  const container = document.getElementById('fixed-clients-list');
+  if (!container) return;
+  if (!appState.fixedClients || appState.fixedClients.length === 0) {
+    container.innerHTML = `<div class="empty-state"><p style="margin:0;">Aún no hay clientes fijos guardados. Agrega uno con "+ Nuevo fijo".</p></div>`;
+    return;
+  }
+  container.innerHTML = appState.fixedClients.map(function(fc) {
+    const rate = Number(fc.ratePerKilo) || appState.pricePerKilo;
+    const isPref = rate !== appState.pricePerKilo;
+    const kilos = Number(fc.defaultKilos) || 2;
+    const total = kilos * rate;
+    const mapHref = buildMapHref(fc);
+    return `
+      <article class="fixed-client-card">
+        <div class="fixed-client-header">
+          <div class="fixed-client-title-wrap">
+            <h4 class="fixed-client-fullname">${escapeHtml(fc.name)}</h4>
+            <div class="fixed-client-meta">
+              <span class="rate-badge ${isPref ? '' : 'is-base'}">${isPref ? 'Preferencial' : 'Base'}: ${formatCurrency(rate)} / kg</span>
+              <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">Plus Code: <strong>${escapeHtml(fc.plusCode || '865P+VX')}</strong></span>
+            </div>
+          </div>
+          <div class="fixed-client-aside">
+            <a class="map-pin-btn" href="${mapHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Abrir ubicación de ${escapeHtml(fc.name)} en Google Maps">📍</a>
+          </div>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--on-surface-variant);">
+          ${escapeHtml(fc.address)} · Tel: ${escapeHtml(fc.phone)}
+        </div>
+        <div class="add-today-box">
+          <div class="add-today-top">
+            <span class="field-label">Agregar al pedido de hoy</span>
+            <strong id="fc-total-${fc.id}" style="font-family: var(--font-headline); font-variant-numeric: tabular-nums; color: var(--on-primary-container);">${formatCurrency(total)}</strong>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+            <div class="add-today-controls">
+              <button type="button" class="mini-stepper-btn" onclick="stepFixedClientKilos('${fc.id}', -0.5)" aria-label="Restar medio kilo">−</button>
+              <input class="mini-kilo-input" type="number" id="fc-kilos-${fc.id}" min="0.5" max="200" step="0.5" value="${kilos}" oninput="updateFixedClientPreview('${fc.id}')">
+              <button type="button" class="mini-stepper-btn" onclick="stepFixedClientKilos('${fc.id}', 0.5)" aria-label="Sumar medio kilo">+</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="addFixedClientToToday('${fc.id}')">
+              Agregar al pedido de hoy
+            </button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-wrap: wrap;">
+          <label style="font-size: 0.8125rem; color: var(--on-surface-variant); display: flex; align-items: center; gap: 4px;">
+            <span>Tarifa $/kg:</span>
+            <input type="number" min="1" max="500" step="0.5" value="${rate}" style="width: 68px; height: 32px; border: 1px solid var(--outline); border-radius: var(--rounded); padding: 0 6px; background: var(--background);" onchange="updateFixedClientRate('${fc.id}', this.value)">
+          </label>
+          <button type="button" class="btn btn-danger-outline btn-sm" style="min-height: 32px; padding: 2px 10px;" data-armed="false" onclick="removeFixedClientInline(this, '${fc.id}')">Quitar</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+/* Order Submissions */
+function submitAdminOrder(event) {
+  event.preventDefault();
+  const clientEl = document.getElementById('adm-client');
+  const phoneEl = document.getElementById('adm-phone');
+  const kilosEl = document.getElementById('adm-kilos');
+  const rateEl = document.getElementById('adm-rate');
+  const saveRateEl = document.getElementById('adm-save-rate');
+  const addrEl = document.getElementById('adm-address');
+  const plusEl = document.getElementById('adm-pluscode');
+  const coordsEl = document.getElementById('adm-coords');
+  const locEl = document.getElementById('adm-location');
+  const chanEl = document.getElementById('adm-channel');
+  const payEl = document.getElementById('adm-payment');
+  const courEl = document.getElementById('adm-courier');
+
+  const errClient = document.getElementById('err-adm-client');
+  const errPhone = document.getElementById('err-adm-phone');
+  const errKilos = document.getElementById('err-adm-kilos');
+  const errAddr = document.getElementById('err-adm-address');
+  if (errClient) errClient.textContent = '';
+  if (errPhone) errPhone.textContent = '';
+  if (errKilos) errKilos.textContent = '';
+  if (errAddr) errAddr.textContent = '';
+
+  const client = clientEl ? clientEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  const kilos = kilosEl ? parseFloat(kilosEl.value) : 0;
+  const rate = rateEl && parseFloat(rateEl.value) > 0 ? parseFloat(rateEl.value) : appState.pricePerKilo;
+  const address = addrEl ? addrEl.value.trim() : '';
+
+  let hasError = false;
+  if (!client) { if (errClient) errClient.textContent = `Ingresa el nombre del cliente.`; hasError = true; }
+  if (!phone || phone.length < 7) { if (errPhone) errPhone.textContent = `Ingresa un teléfono válido.`; hasError = true; }
+  if (!kilos || kilos <= 0) { if (errKilos) errKilos.textContent = `Indica una cantidad válida en kilos.`; hasError = true; }
+  if (!address) { if (errAddr) errAddr.textContent = `Ingresa la dirección de entrega.`; hasError = true; }
+  if (hasError) return;
+
+  if (saveRateEl && saveRateEl.checked) {
+    if (!appState.clientTariffs) appState.clientTariffs = {};
+    appState.clientTariffs[client] = rate;
+  }
+
+  const orderNum = appState.orders.length + 1;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const coordsVal = (coordsEl && coordsEl.value.trim()) ? coordsEl.value.trim() : `19.${428 + (orderNum % 19)}0, -99.${125 + (orderNum % 20)}4`;
+  const plusVal = (plusEl && plusEl.value.trim()) ? plusEl.value.trim() : `865P+VX`;
+
+  const newOrder = {
+    id: `ord-${Date.now()}`,
+    orderNum: orderNum,
+    colorSlot: (orderNum - 1) % CLIENT_PALETTE_SIZE,
+    client: client,
+    kilos: kilos,
+    pricePerKilo: rate,
+    total: Math.round(kilos * rate * 100) / 100,
+    status: `Pendiente`,
+    address: address,
+    location: (locEl && locEl.value.trim()) ? locEl.value.trim() : `Ubicación urbana registrada`,
+    plusCode: plusVal,
+    coords: coordsVal,
+    phone: phone,
+    payment: payEl ? payEl.value : `Efectivo`,
+    channel: chanEl ? chanEl.value : `WhatsApp`,
+    courier: courEl ? courEl.value : (appState.couriers[0] || `Sin asignar`),
+    podPin: String(1000 + ((orderNum * 791) % 8999)),
+    dateISO: appState.selectedCalDate || `2026-12-18`,
+    createdAt: `${hh}:${mm}`
+  };
+
+  appState.orders.push(newOrder);
+  reindexOrders();
+  appState.expandedOrderId = newOrder.id;
+  appState.statusFilter = 'all';
+
+  const form = document.getElementById('admin-order-form');
+  if (form) form.reset();
+  if (kilosEl) kilosEl.value = 2;
+  if (rateEl) rateEl.value = appState.pricePerKilo;
+  toggleAdminNewOrder(false);
+  renderApp();
+  persistState();
+  showToast(`Pedido #${newOrder.orderNum} registrado (${formatKilos(kilos)} · ${formatCurrency(newOrder.total)})`);
+}
+
+function submitClientOrder(event) {
+  event.preventDefault();
+  const kilosEl = document.getElementById('cli-kilos');
+  const nameEl = document.getElementById('cli-name');
+  const phoneEl = document.getElementById('cli-phone');
+  const addrEl = document.getElementById('cli-address');
+  const plusEl = document.getElementById('cli-pluscode');
+  const coordsEl = document.getElementById('cli-coords');
+  const payEl = document.getElementById('cli-payment');
+
+  const errKilos = document.getElementById('err-cli-kilos');
+  const errName = document.getElementById('err-cli-name');
+  const errPhone = document.getElementById('err-cli-phone');
+  const errAddr = document.getElementById('err-cli-address');
+  if (errKilos) errKilos.textContent = '';
+  if (errName) errName.textContent = '';
+  if (errPhone) errPhone.textContent = '';
+  if (errAddr) errAddr.textContent = '';
+
+  const kilos = kilosEl ? parseFloat(kilosEl.value) : 0;
+  const client = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  const address = addrEl ? addrEl.value.trim() : '';
+
+  let hasError = false;
+  if (!kilos || kilos <= 0) { if (errKilos) errKilos.textContent = `Selecciona los kilos de masa que deseas pedir.`; hasError = true; }
+  if (!client) { if (errName) errName.textContent = `Escribe tu nombre para identificar el pedido.`; hasError = true; }
+  if (!phone || phone.length < 7) { if (errPhone) errPhone.textContent = `Escribe tu teléfono o WhatsApp.`; hasError = true; }
+  if (!address) { if (errAddr) errAddr.textContent = `Escribe tu dirección completa para la entrega.`; hasError = true; }
+  if (hasError) return;
+
+  const orderNum = appState.orders.length + 1;
+  const rate = getClientRate(client);
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const assignedCourier = appState.couriers.length > 0
+    ? appState.couriers[(orderNum - 1) % appState.couriers.length]
+    : `Sin asignar`;
+
+  const newOrder = {
+    id: `ord-${Date.now()}`,
+    orderNum: orderNum,
+    colorSlot: (orderNum - 1) % CLIENT_PALETTE_SIZE,
+    client: client,
+    kilos: kilos,
+    pricePerKilo: rate,
+    total: Math.round(kilos * rate * 100) / 100,
+    status: `Pendiente`,
+    address: address,
+    location: (plusEl && plusEl.value.trim()) ? plusEl.value.trim() : `Ubicación enviada desde portal`,
+    plusCode: (plusEl && plusEl.value.trim()) ? plusEl.value.trim() : `865P+VX`,
+    coords: (coordsEl && coordsEl.value.trim()) ? coordsEl.value.trim() : `19.${428 + (orderNum % 19)}0, -99.${125 + (orderNum % 20)}4`,
+    phone: phone,
+    payment: payEl ? payEl.value : `Efectivo`,
+    channel: `Enlace Cliente`,
+    courier: assignedCourier,
+    podPin: String(1000 + ((orderNum * 791) % 8999)),
+    dateISO: `2026-12-18`,
+    createdAt: `${hh}:${mm}`
+  };
+
+  appState.orders.push(newOrder);
+  reindexOrders();
+  appState.lastClientOrderId = newOrder.id;
+
+  const form = document.getElementById('client-order-form');
+  if (form) form.reset();
+  if (kilosEl) kilosEl.value = 2;
+  updateLiveTotal('cli-kilos', 'cli-live-total');
+  renderApp();
+  persistState();
+  showToast(`¡Pedido #${newOrder.orderNum} recibido! En seguimiento en vivo.`);
+}
+
+/* Order Card Renderer — Compact Horizontal Single-Line Row + Native Pin Link */
+function renderOrderCard(item, mode) {
+  const order = item.order;
+  const slot = item.slot;
+  const isExpanded = appState.expandedOrderId === order.id;
+  const mapHref = buildMapHref(order);
+  const waMsg = `Hola ${order.client}, tu pedido #${order.orderNum} de Masas Don Rubén (${formatKilos(order.kilos)} de Masa · ${formatCurrency(order.total)}) está ${order.status}.`;
+  const waHref = buildWhatsAppHref(order.phone, waMsg);
+
+  let courierBoxHtml = '';
+  if (mode === 'admin') {
+    const opts = appState.couriers.map(function(c) {
+      const sel = order.courier === c ? 'selected' : '';
+      return `<option value="${escapeHtml(c)}" ${sel}>${escapeHtml(c)}</option>`;
+    }).join('');
+    courierBoxHtml = `
+      <div class="detail-box">
+        <label class="detail-box-label" for="assign-courier-${order.id}">Mensajero asignado</label>
+        <select class="field-select" id="assign-courier-${order.id}" style="min-height: 40px; padding: var(--space-xs) var(--space-md);" onchange="assignOrderCourier('${order.id}', this.value)">
+          ${opts}
+        </select>
+        <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 4px;">
+          Tarifa: ${formatCurrency(order.pricePerKilo)} / kg · Pago: ${escapeHtml(order.payment)}
+        </div>
+      </div>
+    `;
+  } else {
+    courierBoxHtml = `
+      <div class="detail-box">
+        <div class="detail-box-label">Repartidor · Pago</div>
+        <div class="detail-box-value">${escapeHtml(order.courier)} · ${escapeHtml(order.payment)}</div>
+        <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 4px;">
+          Tarifa: ${formatCurrency(order.pricePerKilo)} / kg
+        </div>
+      </div>
+    `;
+  }
+
+  let actionButtonsHtml = '';
+  if (mode === 'admin') {
+    actionButtonsHtml = `
+      <div class="detail-actions">
+        <div class="state-btn-group" role="group" aria-label="Cambiar estado del pedido #${order.orderNum}">
+          <button type="button" class="btn btn-sm ${order.status === 'Pendiente' ? 'btn-warn' : 'btn-subtle'}" onclick="updateOrderStatus('${order.id}', 'Pendiente')">Pendiente</button>
+          <button type="button" class="btn btn-sm ${order.status === 'En camino' ? 'btn-primary' : 'btn-subtle'}" onclick="updateOrderStatus('${order.id}', 'En camino')">En camino</button>
+          <button type="button" class="btn btn-sm ${order.status === 'Entregado' ? 'btn-ok' : 'btn-subtle'}" onclick="updateOrderStatus('${order.id}', 'Entregado')">Entregado</button>
+        </div>
+        <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeOrderInline(this, '${order.id}')" data-armed="false">
+          Eliminar
+        </button>
+      </div>
+    `;
+  } else {
+    const isTransfer = order.payment === 'Transferencia';
+    actionButtonsHtml = `
+      <div class="detail-box" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <div>
+            <div class="detail-box-label">Confirmación de entrega y cobro</div>
+            <div style="font-size: 0.875rem; color: var(--on-surface-variant);">
+              Total a cobrar: <strong>${formatCurrency(order.total)}</strong> (${escapeHtml(order.payment)})
+            </div>
+          </div>
+          <span class="kicker">PIN sugerido: ${escapeHtml(order.podPin || '0000')}</span>
+        </div>
+        <label class="transfer-check-label">
+          <input type="checkbox" id="transfer-chk-${order.id}" ${isTransfer ? 'checked' : ''} onchange="toggleOrderTransferPayment('${order.id}', this.checked)">
+          <span>Pago por transferencia</span>
+        </label>
+        ${order.status !== 'Entregado' ? `
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: end;">
+            <div class="form-field" style="flex: 1; min-width: 140px;">
+              <label class="field-label" for="pod-pin-${order.id}" style="font-size: 0.8rem;">PIN de recepción (opcional)</label>
+              <input class="field-input" style="min-height: 40px;" type="text" maxlength="4" id="pod-pin-${order.id}" placeholder="4 dígitos">
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="updateOrderStatus('${order.id}', 'En camino')">En camino</button>
+            <button type="button" class="btn btn-ok btn-sm" onclick="confirmCourierDelivery('${order.id}')">Confirmar entrega</button>
+          </div>
+          <div class="field-error" id="pod-err-${order.id}" style="min-height: 0;"></div>
+        ` : `
+          <div style="font-size: 0.875rem; font-weight: 700; color: var(--on-positive-container);">
+            Entregado${order.deliveredAt ? ` a las ${order.deliveredAt}` : ''} · ${escapeHtml(order.payment)} confirmado
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  const cardInner = `
+    <article class="order-card" id="order-card-${order.id}" data-order-id="${order.id}" data-color-slot="${slot}" data-expanded="${isExpanded}">
+      <div class="order-compact-bar" onclick="toggleOrderExpand('${order.id}')" role="button" tabindex="0" aria-expanded="${isExpanded}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOrderExpand('${order.id}');}">
+        <span class="order-num-badge">#${order.orderNum}</span>
+        <span class="order-client-name">${escapeHtml(order.client)}</span>
+        <span class="order-inline-metrics">
+          <span class="order-inline-kilos">${formatKilos(order.kilos)}</span>
+          <span aria-hidden="true">·</span>
+          <span class="order-inline-price">${formatCurrency(order.total)}</span>
+        </span>
+        <a class="map-pin-btn" href="${mapHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Abrir ubicación de ${escapeHtml(order.client)} en Google Maps">📍</a>
+        <span class="status-chip" data-state="${escapeHtml(order.status)}">${escapeHtml(order.status)}</span>
+        <i data-lucide="chevron-down" class="chevron-icon" aria-hidden="true" style="width: 18px; height: 18px;"></i>
+      </div>
+      ${isExpanded ? `
+        <div class="order-details">
+          <div class="detail-grid">
+            <div class="detail-box">
+              <div class="detail-box-label">
+                <i data-lucide="map-pin" aria-hidden="true" style="width: 13px; height: 13px;"></i>
+                Dirección y Plus Code
+              </div>
+              <div class="detail-box-value">${escapeHtml(order.address)}</div>
+              <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 2px;">
+                Plus Code: <strong>${escapeHtml(order.plusCode || '865P+VX')}</strong> · GPS: ${escapeHtml(order.coords || '19.4326, -99.1332')}
+              </div>
+              <div class="detail-btn-row">
+                <button type="button" class="btn btn-subtle btn-sm" onclick="copyTextValue('${escapeHtml(order.coords || '')}', 'Coordenadas GPS')">Copiar GPS</button>
+                <button type="button" class="btn btn-subtle btn-sm" onclick="captureGpsToOrder('${order.id}')">Actualizar GPS</button>
+              </div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-box-label">
+                <i data-lucide="phone" aria-hidden="true" style="width: 13px; height: 13px;"></i>
+                Teléfono y WhatsApp
+              </div>
+              <div class="detail-box-value">${escapeHtml(order.phone)}</div>
+              <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 2px;">${escapeHtml(order.location)}</div>
+              <div class="detail-btn-row">
+                <button type="button" class="btn btn-subtle btn-sm" onclick="copyTextValue('${escapeHtml(order.phone)}', 'Teléfono')">Copiar tel</button>
+                <a class="btn btn-secondary btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WhatsApp</a>
+              </div>
+            </div>
+            ${courierBoxHtml}
+          </div>
+          ${actionButtonsHtml}
+        </div>
+      ` : ''}
+    </article>
+  `;
+
+  if (mode === 'admin') {
+    return `
+      <div class="swipe-row-wrapper" data-swipe-wrapper="${order.id}">
+        <div class="swipe-delete-backdrop" aria-hidden="true">
+          <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+          <span>Cliente borrado</span>
+        </div>
+        ${cardInner}
+      </div>
+    `;
+  }
+  return cardInner;
+}
+
+/* Swipe Right to Delete (Touch + Mouse Pointer Support) */
+function bindSwipeHandlers() {
+  const cards = document.querySelectorAll('#admin-orders-list .order-card');
+  cards.forEach(function(card) {
+    let startX = 0;
+    let startY = 0;
+    let currentDx = 0;
+    let dragging = false;
+    let lockedHorizontal = false;
+
+    function onStart(clientX, clientY, target) {
+      if (target && (target.closest('a') || target.closest('button') || target.closest('select') || target.closest('input'))) {
+        if (!target.closest('.order-compact-bar')) return false;
+      }
+      startX = clientX;
+      startY = clientY;
+      currentDx = 0;
+      dragging = true;
+      lockedHorizontal = false;
+      return true;
+    }
+
+    function onMove(clientX, clientY) {
+      if (!dragging) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (!lockedHorizontal) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+          dragging = false;
+          return;
+        }
+        if (dx > 12 && dx > Math.abs(dy)) {
+          lockedHorizontal = true;
+          card.classList.add('is-swiping');
+        }
+      }
+      if (lockedHorizontal && dx > 0) {
+        currentDx = Math.min(dx, 240);
+        card.style.transform = `translateX(${currentDx}px)`;
+      }
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-swiping');
+      if (lockedHorizontal && currentDx >= 96) {
+        const orderId = card.dataset.orderId;
+        card.style.transform = `translateX(100%)`;
+        setTimeout(function() {
+          deleteOrderAndRenumber(orderId);
+        }, 140);
+      } else {
+        card.style.transform = '';
+      }
+      lockedHorizontal = false;
+      currentDx = 0;
+    }
+
+    card.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches[0]) {
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }
+    }, { passive: true });
+
+    card.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches[0]) {
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    card.addEventListener('touchend', onEnd);
+    card.addEventListener('touchcancel', onEnd);
+  });
+}
+
+/* View Renderers */
+function renderAdminView() {
+  const kpisEl = document.getElementById('admin-kpis');
+  const filtersEl = document.getElementById('admin-filters');
+  const courierSel = document.getElementById('adm-courier');
+  if (courierSel) {
+    courierSel.innerHTML = appState.couriers.map(function(c) {
+      return `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+    }).join('');
+  }
+
+  const totalKilos = appState.orders.reduce(function(sum, o) { return sum + (Number(o.kilos) || 0); }, 0);
+  const totalMoney = appState.orders.reduce(function(sum, o) { return sum + (Number(o.total) || 0); }, 0);
+  const activeCount = appState.orders.filter(function(o) { return o.status !== 'Entregado'; }).length;
+  const deliveredCount = appState.orders.filter(function(o) { return o.status === 'Entregado'; }).length;
+
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="status-card">
+        <p class="kpi-label">Masa del día</p>
+        <p class="kpi-value">${formatKilos(totalKilos)}</p>
+        <p class="kpi-caption">${appState.orders.length} pedidos registrados</p>
+      </div>
+      <div class="status-card" data-status="warn">
+        <p class="kpi-label">Por entregar</p>
+        <p class="kpi-value">${activeCount}</p>
+        <p class="kpi-caption">Pendiente o en camino</p>
+      </div>
+      <div class="status-card" data-status="ok">
+        <p class="kpi-label">Venta total hoy</p>
+        <p class="kpi-value">${formatCurrency(totalMoney)}</p>
+        <p class="kpi-caption">${deliveredCount} ya entregados</p>
+      </div>
+    `;
+  }
+
+  if (filtersEl) {
+    const counts = {
+      all: appState.orders.length,
+      Pendiente: appState.orders.filter(function(o) { return o.status === 'Pendiente'; }).length,
+      'En camino': appState.orders.filter(function(o) { return o.status === 'En camino'; }).length,
+      Entregado: appState.orders.filter(function(o) { return o.status === 'Entregado'; }).length
+    };
+    const tabs = [
+      { key: 'all', label: 'Todos' },
+      { key: 'Pendiente', label: 'Pendiente' },
+      { key: 'En camino', label: 'En camino' },
+      { key: 'Entregado', label: 'Entregado' }
+    ];
+    filtersEl.innerHTML = tabs.map(function(t) {
+      const pressed = appState.statusFilter === t.key ? 'true' : 'false';
+      return `<button type="button" class="filter-pill" aria-pressed="${pressed}" onclick="setStatusFilter('${t.key}')">${t.label} (${counts[t.key]})</button>`;
+    }).join('');
+  }
+
+  renderFixedClientsList();
+  renderAdminOrders();
+}
+
+function renderAdminOrders() {
+  const listEl = document.getElementById('admin-orders-list');
+  if (!listEl) return;
+  const filtered = appState.orders.filter(function(o) {
+    return appState.statusFilter === 'all' || o.status === appState.statusFilter;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <p style="margin: 0 0 var(--space-sm); font-weight: 700; color: var(--on-surface);">No hay pedidos en esta categoría</p>
+        <p style="margin: 0 0 var(--space-md);">Cambia el filtro o registra un nuevo pedido de Masa por kilo.</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="setStatusFilter('all')">Ver todos los pedidos</button>
+      </div>
+    `;
+    return;
+  }
+
+  const coloredItems = assignNonContiguousColors(filtered);
+  listEl.innerHTML = coloredItems.map(function(item) {
+    return renderOrderCard(item, 'admin');
+  }).join('');
+  bindSwipeHandlers();
+}
+
+function getFilteredCourierOrders() {
+  return appState.orders.filter(function(o) {
+    return appState.courierFilter === 'all' || o.courier === appState.courierFilter;
+  });
+}
+
+function renderCourierView() {
+  const selEl = document.getElementById('courier-selector');
+  const kpisEl = document.getElementById('courier-kpis');
+  if (selEl) {
+    const options = [`<option value="all" ${appState.courierFilter === 'all' ? 'selected' : ''}>Todos los mensajeros</option>`]
+      .concat(appState.couriers.map(function(c) {
+        return `<option value="${escapeHtml(c)}" ${appState.courierFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`;
+      }));
+    selEl.innerHTML = options.join('');
+  }
+
+  const filtered = getFilteredCourierOrders();
+  const pendingRoute = filtered.filter(function(o) { return o.status !== 'Entregado'; });
+  const kilosRoute = pendingRoute.reduce(function(sum, o) { return sum + (Number(o.kilos) || 0); }, 0);
+  const cashToCollect = pendingRoute
+    .filter(function(o) { return o.payment === 'Efectivo'; })
+    .reduce(function(sum, o) { return sum + (Number(o.total) || 0); }, 0);
+  const transferCount = filtered.filter(function(o) { return o.payment === 'Transferencia'; }).length;
+
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="status-card">
+        <p class="kpi-label">Entregas en ruta</p>
+        <p class="kpi-value">${pendingRoute.length}</p>
+        <p class="kpi-caption">${formatKilos(kilosRoute)} de Masa por entregar</p>
+      </div>
+      <div class="status-card" data-status="ok">
+        <p class="kpi-label">Por cobrar en efectivo</p>
+        <p class="kpi-value">${formatCurrency(cashToCollect)}</p>
+        <p class="kpi-caption">${transferCount} pedido(s) por transferencia</p>
+      </div>
+    `;
+  }
+  renderCourierOrders();
+}
+
+function renderCourierOrders() {
+  const listEl = document.getElementById('courier-orders-list');
+  if (!listEl) return;
+  const filtered = getFilteredCourierOrders();
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <p style="margin: 0 0 var(--space-sm); font-weight: 700; color: var(--on-surface);">Sin entregas asignadas para este mensajero</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="setCourierFilter('all')">Mostrar toda la ruta</button>
+      </div>
+    `;
+    return;
+  }
+  const coloredItems = assignNonContiguousColors(filtered);
+  listEl.innerHTML = coloredItems.map(function(item) {
+    return renderOrderCard(item, 'courier');
+  }).join('');
+}
+
+function renderClientView() {
+  const bannerEl = document.getElementById('client-price-banner');
+  if (bannerEl) {
+    bannerEl.textContent = `Producto único: Masa fresca de nixtamal por kilo a ${formatCurrency(appState.pricePerKilo)} / kg · Entrega a domicilio.`;
+  }
+  updateLiveTotal('cli-kilos', 'cli-live-total');
+
+  const trackerEl = document.getElementById('client-tracker-card');
+  if (!trackerEl) return;
+  const tracked = appState.orders.find(function(o) { return o.id === appState.lastClientOrderId; }) || appState.orders[appState.orders.length - 1];
+  if (!tracked) {
+    trackerEl.innerHTML = `
+      <h3 class="section-heading" style="font-size: var(--subhead-size);">Seguimiento en vivo</h3>
+      <p class="app-subtitle">Cuando envíes tu pedido, aquí verás su avance en tiempo real.</p>
+    `;
+    return;
+  }
+
+  const s1Class = tracked.status === 'Pendiente' ? 'is-current' : 'is-done';
+  const s2Class = tracked.status === 'En camino' ? 'is-current' : (tracked.status === 'Entregado' ? 'is-done' : '');
+  const s3Class = tracked.status === 'Entregado' ? 'is-current' : '';
+
+  trackerEl.innerHTML = `
+    <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+      <div>
+        <span class="kicker">Seguimiento en tiempo real</span>
+        <h3 class="section-heading" style="font-size: var(--subhead-size); margin-top: var(--space-xs);">
+          Pedido #${tracked.orderNum} · ${escapeHtml(tracked.client)}
+        </h3>
+      </div>
+      <span class="status-chip" data-state="${escapeHtml(tracked.status)}">${escapeHtml(tracked.status)}</span>
+    </div>
+    <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+      <strong>${formatKilos(tracked.kilos)} de Masa</strong> · Total: <strong>${formatCurrency(tracked.total)}</strong> (${escapeHtml(tracked.payment)})<br>
+      Entrega en: ${escapeHtml(tracked.address)} · Repartidor: ${escapeHtml(tracked.courier)}
+    </p>
+    <div class="tracker-steps">
+      <div class="tracker-step ${s1Class}">1. Pendiente</div>
+      <div class="tracker-step ${s2Class}">2. En camino</div>
+      <div class="tracker-step ${s3Class}">3. Entregado</div>
+    </div>
+  `;
+}
+
+function renderApp() {
+  const badgeEl = document.getElementById('header-view-badge');
+  const pricePillEl = document.getElementById('header-price-pill');
+  const urlPreviewEl = document.getElementById('sim-url-preview');
+
+  if (pricePillEl) {
+    pricePillEl.textContent = `Masa · ${formatCurrency(appState.pricePerKilo)} / kg`;
+  }
+
+  ['admin', 'courier', 'client'].forEach(function(v) {
+    const sec = document.getElementById(`view-${v}`);
+    const tab = document.getElementById(`tab-${v}`);
+    if (sec) sec.classList.toggle('hidden', appState.activeView !== v);
+    if (tab) tab.setAttribute('aria-selected', appState.activeView === v ? 'true' : 'false');
+  });
+
+  if (badgeEl && urlPreviewEl) {
+    if (appState.activeView === 'admin') {
+      badgeEl.textContent = `Panel Administrador`;
+      urlPreviewEl.textContent = `masasdonruben.app/?vista=admin`;
+    } else if (appState.activeView === 'courier') {
+      badgeEl.textContent = `Vista Mensajero`;
+      urlPreviewEl.textContent = `masasdonruben.app/?vista=mensajero`;
+    } else {
+      badgeEl.textContent = `Portal de Clientes`;
+      urlPreviewEl.textContent = `masasdonruben.app/?vista=cliente`;
+    }
+  }
+
+  renderAdminView();
+  renderCourierView();
+  renderClientView();
+  refreshIcons();
+}
+
+/* Drawer / Menú Lateral */
+function openDrawer(section) {
+  currentDrawerSection = section || 'menu';
+  editingCourierIdx = -1;
+  const backdrop = document.getElementById('drawer-backdrop');
+  const drawer = document.getElementById('side-drawer');
+  const trigger = document.getElementById('btn-open-menu');
+  if (backdrop) backdrop.classList.add('is-open');
+  if (drawer) {
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  if (trigger) trigger.setAttribute('aria-expanded', 'true');
+  renderDrawerContent();
+}
+
+function closeDrawer() {
+  const backdrop = document.getElementById('drawer-backdrop');
+  const drawer = document.getElementById('side-drawer');
+  const trigger = document.getElementById('btn-open-menu');
+  if (backdrop) backdrop.classList.remove('is-open');
+  if (drawer) {
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+/* Courier Management inside Drawer */
+function addCourier() {
+  const input = document.getElementById('new-courier-name');
+  const errEl = document.getElementById('err-courier-mgr');
+  if (errEl) errEl.textContent = '';
+  const name = input ? input.value.trim() : '';
+  if (!name) {
+    if (errEl) errEl.textContent = `Escribe el nombre del mensajero.`;
+    return;
+  }
+  if (appState.couriers.some(function(c) { return c.toLowerCase() === name.toLowerCase(); })) {
+    if (errEl) errEl.textContent = `Ese mensajero ya está registrado.`;
+    return;
+  }
+  appState.couriers.push(name);
+  if (input) input.value = '';
+  renderApp();
+  renderDrawerContent();
+  persistState();
+  showToast(`Mensajero "${name}" agregado`);
+}
+
+function startEditCourier(idx) {
+  editingCourierIdx = idx;
+  renderCourierManagerList();
+}
+
+function saveEditCourier(idx) {
+  const input = document.getElementById(`edit-courier-input-${idx}`);
+  const errEl = document.getElementById('err-courier-mgr');
+  if (errEl) errEl.textContent = '';
+  const newName = input ? input.value.trim() : '';
+  if (!newName) {
+    if (errEl) errEl.textContent = `El nombre no puede quedar vacío.`;
+    return;
+  }
+  const oldName = appState.couriers[idx];
+  appState.couriers[idx] = newName;
+  appState.orders.forEach(function(o) {
+    if (o.courier === oldName) o.courier = newName;
+  });
+  if (appState.courierFilter === oldName) appState.courierFilter = newName;
+  editingCourierIdx = -1;
+  renderApp();
+  renderDrawerContent();
+  persistState();
+  showToast(`Mensajero renombrado a "${newName}"`);
+}
+
+function removeCourierInline(btn, idx) {
+  if (appState.couriers.length <= 1) {
+    const errEl = document.getElementById('err-courier-mgr');
+    if (errEl) errEl.textContent = `Debe quedar al menos 1 mensajero activo.`;
+    return;
+  }
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Confirmar`;
+    return;
+  }
+  const removed = appState.couriers[idx];
+  appState.couriers.splice(idx, 1);
+  const fallbackCourier = appState.couriers[0];
+  appState.orders.forEach(function(o) {
+    if (o.courier === removed) o.courier = fallbackCourier;
+  });
+  if (appState.courierFilter === removed) appState.courierFilter = 'all';
+  editingCourierIdx = -1;
+  renderApp();
+  renderDrawerContent();
+  persistState();
+  showToast(`Mensajero "${removed}" eliminado`);
+}
+
+function renderCourierManagerList() {
+  const listEl = document.getElementById('courier-mgr-list');
+  if (!listEl) return;
+  listEl.innerHTML = appState.couriers.map(function(c, idx) {
+    if (editingCourierIdx === idx) {
+      return `
+        <div class="courier-mgr-row">
+          <input class="field-input" style="min-height: 36px; flex: 1;" type="text" id="edit-courier-input-${idx}" value="${escapeHtml(c)}">
+          <button type="button" class="btn btn-ok btn-sm" style="min-height: 36px;" onclick="saveEditCourier(${idx})">Guardar</button>
+          <button type="button" class="btn btn-subtle btn-sm" style="min-height: 36px;" onclick="startEditCourier(-1)">Cancelar</button>
+        </div>
+      `;
+    }
+    return `
+      <div class="courier-mgr-row">
+        <span class="courier-mgr-name">${escapeHtml(c)}</span>
+        <button type="button" class="btn btn-subtle btn-sm" style="min-height: 34px;" onclick="startEditCourier(${idx})">Editar</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" style="min-height: 34px;" data-armed="false" onclick="removeCourierInline(this, ${idx})">Quitar</button>
+      </div>
+    `;
+  }).join('');
+}
+
+/* Calendar inside Drawer */
+function shiftCalendarMonth(delta) {
+  let m = appState.calMonth + delta;
+  let y = appState.calYear;
+  if (m < 0) { m = 11; y -= 1; }
+  if (m > 11) { m = 0; y += 1; }
+  appState.calMonth = m;
+  appState.calYear = y;
+  renderCalendarPanel();
+}
+
+function selectCalendarDate(dateISO) {
+  appState.selectedCalDate = dateISO;
+  renderCalendarPanel();
+  persistState();
+}
+
+function renderCalendarPanel() {
+  const panel = document.getElementById('drawer-panel-calendar');
+  if (!panel) return;
+  const monthNames = [`Enero`, `Febrero`, `Marzo`, `Abril`, `Mayo`, `Junio`, `Julio`, `Agosto`, `Septiembre`, `Octubre`, `Noviembre`, `Diciembre`];
+  const y = appState.calYear || 2026;
+  const m = typeof appState.calMonth === 'number' ? appState.calMonth : 11;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  const ordersByDate = {};
+  appState.orders.forEach(function(o) {
+    const key = o.dateISO || `2026-12-18`;
+    if (!ordersByDate[key]) ordersByDate[key] = [];
+    ordersByDate[key].push(o);
+  });
+  appState.history.forEach(function(h) {
+    const key = h.dateISO || `2026-12-17`;
+    if (!ordersByDate[key]) ordersByDate[key] = [];
+    ordersByDate[key].push(h);
+  });
+
+  let cellsHtml = [`D`, `L`, `M`, `X`, `J`, `V`, `S`].map(function(d) {
+    return `<div class="calendar-dow">${d}</div>`;
+  }).join('');
+
+  for (let i = 0; i < firstDay; i++) {
+    cellsHtml += `<div></div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const mmStr = String(m + 1).padStart(2, '0');
+    const ddStr = String(day).padStart(2, '0');
+    const iso = `${y}-${mmStr}-${ddStr}`;
+    const hasOrders = Array.isArray(ordersByDate[iso]) && ordersByDate[iso].length > 0;
+    const isSel = appState.selectedCalDate === iso;
+    cellsHtml += `
+      <button type="button" class="calendar-day ${isSel ? 'is-selected' : ''} ${hasOrders ? 'has-orders' : ''}" onclick="selectCalendarDate('${iso}')">
+        <span>${day}</span>
+        ${hasOrders ? `<span class="calendar-dot" aria-hidden="true"></span>` : ''}
+      </button>
+    `;
+  }
+
+  const selList = ordersByDate[appState.selectedCalDate] || [];
+  const selKilos = selList.reduce(function(s, item) { return s + (Number(item.kilos) || 0); }, 0);
+  const selTotal = selList.reduce(function(s, item) { return s + (Number(item.total) || 0); }, 0);
+
+  const listHtml = selList.length > 0 ? selList.map(function(item) {
+    return `
+      <div class="detail-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <strong>#${item.orderNum} · ${escapeHtml(item.client)}</strong>
+          <strong>${formatCurrency(item.total)}</strong>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--on-surface-variant);">
+          ${formatKilos(item.kilos)} de Masa · ${escapeHtml(item.payment)} · ${escapeHtml(item.status || 'Archivado')}
+        </div>
+      </div>
+    `;
+  }).join('') : `<p class="kpi-caption" style="margin: 0;">Sin pedidos registrados en esta fecha.</p>`;
+
+  panel.innerHTML = `
+    <div class="section-card" style="margin-bottom: 0;">
+      <div class="calendar-header">
+        <button type="button" class="btn btn-subtle btn-sm" onclick="shiftCalendarMonth(-1)" aria-label="Mes anterior">◀</button>
+        <strong style="font-family: var(--font-headline); font-size: 1.05rem;">${monthNames[m]} ${y}</strong>
+        <button type="button" class="btn btn-subtle btn-sm" onclick="shiftCalendarMonth(1)" aria-label="Mes siguiente">▶</button>
+      </div>
+      <div class="calendar-grid">${cellsHtml}</div>
+    </div>
+    <div class="section-card" style="margin-bottom: 0;">
+      <div class="toolbar-row" style="margin-bottom: var(--space-sm);">
+        <strong style="font-family: var(--font-headline);">Fecha: ${escapeHtml(appState.selectedCalDate)}</strong>
+        <span class="price-pill">${formatKilos(selKilos)} · ${formatCurrency(selTotal)}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+        ${listHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderDrawerContent() {
+  const titleEl = document.getElementById('drawer-title');
+  const backBtn = document.getElementById('drawer-back-btn');
+  if (backBtn) backBtn.classList.toggle('hidden', currentDrawerSection === 'menu');
+
+  const panels = {
+    menu: document.getElementById('drawer-panel-menu'),
+    'link-courier': document.getElementById('drawer-panel-link-courier'),
+    'link-client': document.getElementById('drawer-panel-link-client'),
+    pricing: document.getElementById('drawer-panel-pricing'),
+    calendar: document.getElementById('drawer-panel-calendar'),
+    sales: document.getElementById('drawer-panel-sales'),
+    history: document.getElementById('drawer-panel-history')
+  };
+  Object.keys(panels).forEach(function(key) {
+    if (panels[key]) panels[key].classList.toggle('hidden', currentDrawerSection !== key);
+  });
+
+  if (currentDrawerSection === 'menu') {
+    if (titleEl) titleEl.textContent = `Menú Masas Don Rubén 40`;
+    const priceDesc = document.getElementById('menu-price-desc');
+    if (priceDesc) priceDesc.textContent = `Precio base actual: ${formatCurrency(appState.pricePerKilo)} / kg · Tarifario preferencial`;
+  } else if (currentDrawerSection === 'link-courier') {
+    if (titleEl) titleEl.textContent = `Mensajeros y Enlaces`;
+    const activeDeliveries = appState.orders.filter(function(o) { return o.status !== 'Entregado'; }).length;
+    const pick = document.getElementById('drawer-courier-pick');
+    const countEl = document.getElementById('drawer-courier-count');
+    if (pick) {
+      pick.innerHTML = [`Todos`].concat(appState.couriers).map(function(c) {
+        return `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+      }).join('');
+    }
+    if (countEl) countEl.textContent = `Incluye ${activeDeliveries} pedidos activos por entregar.`;
+    updateCourierLinkPreview();
+    renderCourierManagerList();
+  } else if (currentDrawerSection === 'link-client') {
+    if (titleEl) titleEl.textContent = `Enviar enlace a cliente`;
+    const clientUrl = `masasdonruben.app/?vista=cliente`;
+    const waMsg = `Hola, te compartimos el enlace de Masas Don Rubén 40 para pedir Masa fresca por kilo (${formatCurrency(appState.pricePerKilo)}/kg) y seguir tu entrega en vivo: ${clientUrl}`;
+    const previewEl = document.getElementById('drawer-client-msg-preview');
+    const waBtn = document.getElementById('btn-wa-client');
+    if (previewEl) previewEl.textContent = waMsg;
+    if (waBtn) waBtn.href = buildWhatsAppHref('', waMsg);
+  } else if (currentDrawerSection === 'pricing') {
+    if (titleEl) titleEl.textContent = `Precio y Tarifario Preferencial`;
+    const priceInput = document.getElementById('cfg-price-input');
+    const errEl = document.getElementById('err-cfg-price');
+    const tariffList = document.getElementById('drawer-tariff-list');
+    if (priceInput) priceInput.value = appState.pricePerKilo;
+    if (errEl) errEl.textContent = '';
+    if (tariffList) {
+      const entries = Object.entries(appState.clientTariffs || {});
+      tariffList.innerHTML = entries.length > 0 ? entries.map(function(pair) {
+        return `
+          <div class="courier-mgr-row">
+            <span class="courier-mgr-name">${escapeHtml(pair[0])}</span>
+            <strong>${formatCurrency(pair[1])} / kg</strong>
+            <button type="button" class="btn btn-subtle btn-sm" style="min-height: 32px;" onclick="removeClientTariff('${escapeHtml(pair[0])}')">Quitar</button>
+          </div>
+        `;
+      }).join('') : `<p class="kpi-caption" style="margin: 0;">Sin tarifas preferenciales guardadas aún.</p>`;
+    }
+  } else if (currentDrawerSection === 'calendar') {
+    if (titleEl) titleEl.textContent = `Calendario de Entregas`;
+    renderCalendarPanel();
+  } else if (currentDrawerSection === 'sales') {
+    if (titleEl) titleEl.textContent = `Resumen de ventas`;
+    const totalKilos = appState.orders.reduce(function(s, o) { return s + (Number(o.kilos) || 0); }, 0);
+    const totalRevenue = appState.orders.reduce(function(s, o) { return s + (Number(o.total) || 0); }, 0);
+    const deliveredRev = appState.orders.filter(function(o) { return o.status === 'Entregado'; }).reduce(function(s, o) { return s + (Number(o.total) || 0); }, 0);
+    const pendingRev = totalRevenue - deliveredRev;
+    const cashRev = appState.orders.filter(function(o) { return o.payment === 'Efectivo'; }).reduce(function(s, o) { return s + (Number(o.total) || 0); }, 0);
+    const transferRev = totalRevenue - cashRev;
+    const pctDelivered = totalRevenue > 0 ? Math.round((deliveredRev / totalRevenue) * 100) : 0;
+    const pctCash = totalRevenue > 0 ? Math.round((cashRev / totalRevenue) * 100) : 0;
+    const pctTransfer = totalRevenue > 0 ? 100 - pctCash : 0;
+
+    if (panels.sales) {
+      panels.sales.innerHTML = `
+        <div class="kpi-grid">
+          <div class="status-card">
+            <p class="kpi-label">Kilos vendidos hoy</p>
+            <p class="kpi-value">${formatKilos(totalKilos)}</p>
+            <p class="kpi-caption">Masa exclusiva por kilo</p>
+          </div>
+          <div class="status-card" data-status="ok">
+            <p class="kpi-label">Ingreso total</p>
+            <p class="kpi-value">${formatCurrency(totalRevenue)}</p>
+            <p class="kpi-caption">${appState.orders.length} pedidos del día</p>
+          </div>
+        </div>
+        <div class="section-card" style="margin-bottom: 0;">
+          <h3 class="section-heading" style="font-size: var(--subhead-size); margin-bottom: var(--space-md);">Avance de cobro y métodos de pago</h3>
+          <div class="bar-chart-list">
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Entregado / Cobrado (${pctDelivered}%)</span><span>${formatCurrency(deliveredRev)}</span></div>
+              <div class="bar-track"><div class="bar-fill is-ok" style="width: ${pctDelivered}%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Por entregar (${100 - pctDelivered}%)</span><span>${formatCurrency(pendingRev)}</span></div>
+              <div class="bar-track"><div class="bar-fill is-warn" style="width: ${100 - pctDelivered}%;"></div></div>
+            </div>
+            <div class="bar-row" style="margin-top: var(--space-sm);">
+              <div class="bar-row-head"><span>Pago en Efectivo (${pctCash}%)</span><span>${formatCurrency(cashRev)}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: ${pctCash}%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Transferencia (${pctTransfer}%)</span><span>${formatCurrency(transferRev)}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: ${pctTransfer}%;"></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  } else if (currentDrawerSection === 'history') {
+    if (titleEl) titleEl.textContent = `Historial de pedidos`;
+    const deliveredToday = appState.orders.filter(function(o) { return o.status === 'Entregado'; });
+    const todayHtml = deliveredToday.length > 0 ? deliveredToday.map(function(o) {
+      return `
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <strong>#${o.orderNum} · ${escapeHtml(o.client)}</strong>
+            <strong>${formatCurrency(o.total)}</strong>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 2px;">
+            ${formatKilos(o.kilos)} de Masa · ${escapeHtml(o.payment)} · Hoy ${o.deliveredAt || o.createdAt}
+          </div>
+        </div>
+      `;
+    }).join('') : `<p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: 0;">Aún no hay entregas finalizadas hoy.</p>`;
+
+    const archiveHtml = appState.history.map(function(h) {
+      return `
+        <div class="detail-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <strong>#${h.orderNum} · ${escapeHtml(h.client)}</strong>
+            <strong>${formatCurrency(h.total)}</strong>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 2px;">
+            ${formatKilos(h.kilos)} de Masa · ${escapeHtml(h.payment)} · ${escapeHtml(h.dateLabel)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (panels.history) {
+      panels.history.innerHTML = `
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="exportHistoryCsv()">
+            <i data-lucide="download" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+            <span>Exportar CSV</span>
+          </button>
+          <button type="button" class="btn btn-subtle btn-sm" onclick="archiveDeliveredToday()">Archivar entregados de hoy</button>
+        </div>
+        <div>
+          <p class="kpi-label" style="margin-bottom: var(--space-xs);">Entregados hoy</p>
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">${todayHtml}</div>
+        </div>
+        <div>
+          <p class="kpi-label" style="margin-bottom: var(--space-xs);">Jornadas anteriores</p>
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">${archiveHtml}</div>
+        </div>
+        <div style="border-top: var(--card-border); padding-top: var(--space-md);">
+          <button type="button" class="btn btn-danger-outline btn-sm" style="width: 100%;" data-armed="false" onclick="resetDemoData(this)">
+            Restablecer datos de demostración
+          </button>
+        </div>
+      `;
+    }
+  }
+  refreshIcons();
+}
+
+function removeClientTariff(clientName) {
+  if (appState.clientTariffs) {
+    delete appState.clientTariffs[clientName];
+  }
+  renderDrawerContent();
+  persistState();
+  showToast(`Tarifa preferencial eliminada para ${clientName}`);
+}
+
+function copyClientLinkMessage() {
+  const previewEl = document.getElementById('drawer-client-msg-preview');
+  const msg = previewEl ? previewEl.textContent : `masasdonruben.app/?vista=cliente`;
+  copyTextValue(msg, `Mensaje para cliente`);
+}
+
+function updateCourierLinkPreview() {
+  const pick = document.getElementById('drawer-courier-pick');
+  const urlEl = document.getElementById('drawer-courier-url');
+  const waBtn = document.getElementById('btn-wa-courier');
+  if (!pick || !urlEl) return;
+  const val = pick.value;
+  const url = val === 'Todos'
+    ? `masasdonruben.app/?vista=mensajero`
+    : `masasdonruben.app/?vista=mensajero&repartidor=${encodeURIComponent(val)}`;
+  urlEl.textContent = url;
+  if (waBtn) {
+    const msg = `Masas Don Rubén 40 — Hoja de ruta (${val}). Abre tu enlace para ver pedidos enumerados, pin de mapa y teléfonos: ${url}`;
+    waBtn.href = buildWhatsAppHref('', msg);
+  }
+}
+
+function copyCourierLinkMessage() {
+  const pick = document.getElementById('drawer-courier-pick');
+  const urlEl = document.getElementById('drawer-courier-url');
+  const courier = pick ? pick.value : 'Todos';
+  const url = urlEl ? urlEl.textContent : `masasdonruben.app/?vista=mensajero`;
+  const msg = `Masas Don Rubén 40 — Hoja de ruta (${courier}). Abre tu enlace para ver pedidos enumerados, direcciones y teléfonos: ${url}`;
+  copyTextValue(msg, `Enlace para mensajero`);
+}
+
+function simulateOpenCourierLink() {
+  const pick = document.getElementById('drawer-courier-pick');
+  const val = pick ? pick.value : 'Todos';
+  appState.courierFilter = val === 'Todos' ? 'all' : val;
+  closeDrawer();
+  switchView('courier');
+}
+
+function setCfgPricePreset(val) {
+  const input = document.getElementById('cfg-price-input');
+  if (input) input.value = val;
+}
+
+function savePriceConfig() {
+  const input = document.getElementById('cfg-price-input');
+  const recalc = document.getElementById('cfg-recalc-pending');
+  const errEl = document.getElementById('err-cfg-price');
+  if (errEl) errEl.textContent = '';
+
+  const nextPrice = input ? parseFloat(input.value) : 0;
+  if (!nextPrice || nextPrice <= 0) {
+    if (errEl) errEl.textContent = `Ingresa un precio mayor a $0.`;
+    return;
+  }
+
+  appState.pricePerKilo = Math.round(nextPrice * 100) / 100;
+  if (recalc && recalc.checked) {
+    appState.orders.forEach(function(o) {
+      const hasPref = appState.clientTariffs && typeof appState.clientTariffs[o.client] === 'number';
+      if (o.status === 'Pendiente' && !hasPref) {
+        o.pricePerKilo = appState.pricePerKilo;
+        o.total = Math.round(o.kilos * appState.pricePerKilo * 100) / 100;
+      }
+    });
+  }
+  renderApp();
+  renderDrawerContent();
+  persistState();
+  showToast(`Precio base actualizado a ${formatCurrency(appState.pricePerKilo)} / kg`);
+}
+
+function archiveDeliveredToday() {
+  const delivered = appState.orders.filter(function(o) { return o.status === 'Entregado'; });
+  if (delivered.length === 0) {
+    showToast(`No hay pedidos entregados para archivar`);
+    return;
+  }
+  delivered.forEach(function(o) {
+    appState.history.unshift({
+      id: `hist-${o.id}`,
+      orderNum: o.orderNum,
+      client: o.client,
+      kilos: o.kilos,
+      total: o.total,
+      payment: o.payment,
+      courier: o.courier,
+      dateISO: o.dateISO || `2026-12-18`,
+      dateLabel: `Hoy · ${o.deliveredAt || o.createdAt}`,
+      address: o.address
+    });
+  });
+  appState.orders = appState.orders.filter(function(o) { return o.status !== 'Entregado'; });
+  reindexOrders();
+  renderApp();
+  renderDrawerContent();
+  persistState();
+  showToast(`${delivered.length} pedido(s) movidos al historial`);
+}
+
+function exportHistoryCsv() {
+  const rows = [`Folio,Cliente,Producto,Kilos,Tarifa,Total,Pago,Mensajero,Estado,PlusCode,GPS,Direccion`];
+  appState.orders.forEach(function(o) {
+    rows.push(`#${o.orderNum},"${o.client.replace(/"/g, '""')}",Masa,${o.kilos},${o.pricePerKilo},${o.total},${o.payment},"${o.courier}",${o.status},"${o.plusCode || ''}","${o.coords || ''}","${o.address.replace(/"/g, '""')}"`);
+  });
+  appState.history.forEach(function(h) {
+    rows.push(`#${h.orderNum},"${h.client.replace(/"/g, '""')}",Masa,${h.kilos},,${h.total},${h.payment},"${h.courier}",Archivado,,,"${h.address.replace(/"/g, '""')}"`);
+  });
+  const csv = rows.join('\n');
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: csv,
+      contentType: 'text/csv',
+      encoding: 'UTF-8',
+      filename: 'masas-don-ruben-v40-pedidos.csv'
+    });
+    showToast(`Archivo CSV descargado`);
+  } else {
+    copyTextValue(csv, `CSV de pedidos`);
+  }
+}
+
+function resetDemoData(btn) {
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Toca otra vez para restablecer todo`;
+    return;
+  }
+  appState = cloneState(DEFAULT_STATE);
+  closeDrawer();
+  renderApp();
+  persistState();
+  showToast(`Datos restablecidos`);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeDrawer();
+});
+
+async function initApp() {
+  await loadInitialState();
+  reindexOrders();
+  renderApp();
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
