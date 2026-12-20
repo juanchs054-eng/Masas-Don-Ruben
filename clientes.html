@@ -22,7 +22,7 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <div class="c">
 <div class="mascota">🫓</div>
 <h1>🌽 Masas Don Rubén</h1>
-<p>¡Hola! Soy la Masoquita. Haz tu pedido aquí 👇</p>
+<p>¡Hola! Soy la Masa. Haz tu pedido aquí 👇</p>
 <input id="nombre" placeholder="Tu nombre">
 <input id="telefono" placeholder="Tu teléfono" type="tel">
 <input id="direccion" placeholder="Tu dirección">
@@ -48,7 +48,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app
 import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
-const PRECIO_KILO=28;
+const PRECIO_KILO=2800;
 let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
 kilosInput.oninput=()=>{
