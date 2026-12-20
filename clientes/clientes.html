@@ -84,7 +84,13 @@ async function obtenerIdOneSignal(){
 try{
 if(!window.oneSignalListo)return "";
 await window.oneSignalListo.Notifications.requestPermission();
-return window.oneSignalListo.User.PushSubscription.id||"";
+await window.oneSignalListo.User.PushSubscription.optIn();
+for(let i=0;i<20;i++){
+let id=window.oneSignalListo.User.PushSubscription.id;
+if(id)return id;
+await new Promise(r=>setTimeout(r,500));
+}
+return "";
 }catch(e){return "";}
 }
 </script>
