@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masas Don Rubén - Pedidos</title>
+<style>
+body{font-family:Arial;background:#fff8e7;margin:0;padding:16px;color:#333}
+.c{max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 20px #0002;text-align:center}
+.mascota{font-size:90px;line-height:1;animation:salta 1.2s infinite alternate}
+@keyframes salta{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+h1{color:#b8860b;margin:6px 0}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:bold;margin-top:8px}
+#btnUbicacion{background:#25D366}
+#msg{color:green;font-weight:bold}
+#estadoUbicacion{font-weight:bold;color:#c00}
+</style>
+</head>
+<body>
+<div class="c">
+<div class="mascota">🫓</div>
+<h1>🌽 Masas Don Rubén</h1>
+<p>¡Hola! Soy la Masoquita. Haz tu pedido aquí 👇</p>
+<input id="nombre" placeholder="Tu nombre">
+<input id="telefono" placeholder="Tu teléfono" type="tel">
+<input id="direccion" placeholder="Tu dirección">
+<select id="producto">
+<option>Masa para buñuelos 500g</option>
+<option>Masa para buñuelos 1kg</option>
+<option>Masa para arepas 500g</option>
+<option>Masa para arepas 1kg</option>
+<option>Masa para empanadas 500g</option>
+<option>Masa para empanadas 1kg</option>
+</select>
+<input id="cantidad" placeholder="Cantidad" type="number" value="1" min="1">
+<button id="btnUbicacion" type="button">📍 Poner mi ubicación actual</button>
+<p id="estadoUbicacion">⚠️ La ubicación es obligatoria</p>
+<button id="btn">Enviar pedido</button>
+<p id="msg"></p>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
+const db=getFirestore(initializeApp(firebaseConfig));
+let latitud=null,longitud=null,linkUbicacion="";
+document.getElementById("btnUbicacion").onclick=()=>{
+const estado=document.getElementById("estadoUbicacion");
+estado.textContent="📍 Buscando tu ubicación...";
+estado.style.color="#b8860b";
+if(!navigator.geolocation){estado.textContent="❌ Tu celular no permite ubicación";return;}
+navigator.geolocation.getCurrentPosition(
+(pos)=>{
+latitud=pos.coords.latitude;
+longitud=pos.coords.longitude;
+linkUbicacion="https://www.google.com/maps?q="+latitud+","+longitud;
+estado.innerHTML='✅ Ubicación agregada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';
+estado.style.color="green";
+document.getElementById("btnUbicacion").textContent="✅ Ubicación actual puesta";
+},
+()=>{
+latitud=null;longitud=null;linkUbicacion="";
+estado.textContent="❌ Tienes que permitir la ubicación pa' poder pedir";
+estado.style.color="#c00";
+},
+{enableHighAccuracy:true,timeout:15000}
+);
+};
+document.getElementById("btn").onclick=async()=>{
+const nombre=document.getElementById("nombre").value.trim();
+const telefono=document.getElementById("telefono").value.trim();
+const direccion=document.getElementById("direccion").value.trim();
+const producto=document.getElementById("producto").value;
+const cantidad=document.getElementById("cantidad").value;
+if(!nombre||!telefono||!direccion){alert("Completa nombre, teléfono y dirección");return;}
+if(latitud===null||longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
+await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,cantidad,latitud,longitud,ubicacion:linkUbicacion,estado:"Pendiente",fecha:serverTimestamp()});
+document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
+};
+</script>
+</body>
+</html>
