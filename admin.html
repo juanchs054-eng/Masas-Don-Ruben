@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin - Masas Don Rubén</title>
 <style>
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:16px}
-.p{background:#fff;padding:16px;margin:12px auto;max-width:560px;border-radius:14px;box-shadow:0 2px 10px #0002}
+body{font-family:Arial;background:#f4f4f4;margin:0;padding:16px;overflow-x:hidden}
+.p{background:#fff;padding:16px;margin:12px auto;max-width:560px;border-radius:14px;box-shadow:0 2px 10px #0002;touch-action:pan-y;transition:transform .2s,opacity .2s}
 button{padding:10px;border:0;border-radius:8px;margin:4px;background:#e67e22;color:#fff}
+.confirmar{background:#2e7d32;font-weight:bold}
+.cancelar{background:#d32f2f;font-weight:bold}
 .mapa{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold}
 .sinmapa{display:block;text-align:center;background:#ddd;color:#777;padding:12px;border-radius:10px;margin:10px 0}
+.ayuda{text-align:center;color:#777;font-size:14px}
 </style>
 </head>
 <body>
 <h2 style="text-align:center">Panel Administrador</h2>
+<p class="ayuda">👉 Desliza un pedido a la derecha pa' eliminarlo</p>
 <div id="lista">Cargando pedidos...</div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
 onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),s=>{
@@ -27,11 +31,53 @@ let p=d.data(),div=document.createElement("div");
 div.className="p";
 let linkMapa=p.ubicacion||(p.latitud&&p.longitud?"https://www.google.com/maps?q="+p.latitud+","+p.longitud:"");
 div.innerHTML=`<b>${p.nombre}</b> - ${p.estado}<br>${p.producto||"Masa"}<br>${p.kilos||p.cantidad||"?"} kg = $${p.total||"?"}<br>📞 ${p.telefono}<br>📍 ${p.direccion}<br>Pago: ${p.pago||"Por confirmar"}<br>`+(linkMapa?`<a class="mapa" href="${linkMapa}" target="_blank">📍 Ver ubicación en Google Maps</a>`:`<span class="sinmapa">Sin ubicación guardada</span>`);
+let btnConfirmar=document.createElement("button");
+btnConfirmar.textContent="✅ Confirmar pedido";
+btnConfirmar.className="confirmar";
+btnConfirmar.onclick=()=>updateDoc(doc(db,"pedidos",d.id),{estado:"Confirmado"});
+div.appendChild(btnConfirmar);
 ["Pendiente","En camino","Entregado"].forEach(e=>{
 let b=document.createElement("button");
 b.textContent=e;
 b.onclick=()=>updateDoc(doc(db,"pedidos",d.id),{estado:e});
 div.appendChild(b);
+});
+let btnCancelar=document.createElement("button");
+btnCancelar.textContent="❌ Cancelar pedido";
+btnCancelar.className="cancelar";
+btnCancelar.onclick=()=>updateDoc(doc(db,"pedidos",d.id),{estado:"Cancelado"});
+div.appendChild(btnCancelar);
+let inicioX=0,moviendo=false;
+div.addEventListener("touchstart",e=>{
+inicioX=e.touches[0].clientX;
+moviendo=true;
+div.style.transition="none";
+});
+div.addEventListener("touchmove",e=>{
+if(!moviendo)return;
+let distancia=e.touches[0].clientX-inicioX;
+if(distancia>0){
+div.style.transform="translateX("+distancia+"px)";
+div.style.opacity=1-(distancia/300);
+}
+});
+div.addEventListener("touchend",async e=>{
+moviendo=false;
+div.style.transition="transform .2s,opacity .2s";
+let distancia=e.changedTouches[0].clientX-inicioX;
+if(distancia>120){
+if(confirm("¿Eliminar el pedido de "+p.nombre+"?")){
+div.style.transform="translateX(110%)";
+div.style.opacity="0";
+await deleteDoc(doc(db,"pedidos",d.id));
+}else{
+div.style.transform="translateX(0)";
+div.style.opacity="1";
+}
+}else{
+div.style.transform="translateX(0)";
+div.style.opacity="1";
+}
 });
 lista.appendChild(div);
 });
