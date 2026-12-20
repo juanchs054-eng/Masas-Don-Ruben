@@ -81,7 +81,7 @@ desbloquearAudio();
 let buffer=null;
 if(texto.includes("confirmado"))buffer=bufferConfirmado;
 if(texto.includes("cancelado"))buffer=bufferCancelado;
-if(!buffer){alert("No cargó el audio");return;}
+if(!buffer){hablar(texto);return;}
 let veces=0;
 function sonarVoz(){
 if(veces>=3)return;
@@ -157,15 +157,11 @@ hablar("Notificaciones activadas");
 pedirPermisoNotificaciones();
 };
 function avisar(titulo,texto){
-sonar();
+reproducirVoz(texto);
 if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 if("Notification" in window && Notification.permission==="granted"){
 new Notification(titulo,{body:texto,vibrate:[400,200,400]});
 }
-setTimeout(()=>{
-pararSonido();
-reproducirVoz(texto);
-},1600);
 }
 function escucharPedido(id){
 const caja=document.getElementById("estadoPedido");
