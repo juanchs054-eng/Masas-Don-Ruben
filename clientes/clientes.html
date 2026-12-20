@@ -107,7 +107,7 @@ if(texto.includes("cancelado"))buffer=bufferCancelado;
 if(!buffer){hablar(texto);return;}
 let veces=0;
 function sonarVoz(){
-if(veces>=3)return;
+if(veces>=1)return;
 veces++;
 let fuente=audioCtx.createBufferSource();
 fuente.buffer=buffer;
@@ -125,7 +125,7 @@ function hablar(texto){
 let veces=0;
 speechSynthesis.cancel();
 function decir(){
-if(veces>=3)return;
+if(veces>=1)return;
 veces++;
 let voz=new SpeechSynthesisUtterance(texto);
 voz.lang="es-ES";
