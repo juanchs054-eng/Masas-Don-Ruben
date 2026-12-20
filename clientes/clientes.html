@@ -7,6 +7,18 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f4b400">
 <link rel="icon" href="../icon-192.png">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+await OneSignal.init({
+appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
+serviceWorkerPath:"Masas-Don-Ruben/clientes/push/OneSignalSDKWorker.js",
+serviceWorkerParam:{scope:"/Masas-Don-Ruben/clientes/push/"}
+});
+window.oneSignalListo=OneSignal;
+});
+</script>
 <style>
 body{font-family:Arial;background:#fff8e7;margin:0;padding:16px;color:#333}
 .c{max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 20px #0002;text-align:center}
@@ -68,6 +80,13 @@ await eventoInstalar.userChoice;
 eventoInstalar=null;
 document.getElementById("btnInstalar").style.display="none";
 };
+async function obtenerIdOneSignal(){
+try{
+if(!window.oneSignalListo)return "";
+await window.oneSignalListo.Notifications.requestPermission();
+return window.oneSignalListo.User.PushSubscription.id||"";
+}catch(e){return "";}
+}
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -164,27 +183,23 @@ ti();
 alarma=setInterval(ti,1500);
 }
 async function pedirPermisoNotificaciones(){
-if("Notification" in window && Notification.permission==="default"){
-await Notification.requestPermission();
-}
-if(Notification.permission==="granted"){
+let id=await obtenerIdOneSignal();
+if(id){
 document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
-}else if(Notification.permission==="denied"){
+}else if("Notification" in window && Notification.permission==="denied"){
 document.getElementById("btnNotificaciones").textContent="❌ Notificaciones bloqueadas en el celular";
 }
+return id;
 }
-document.getElementById("btnNotificaciones").onclick=()=>{
+document.getElementById("btnNotificaciones").onclick=async()=>{
 desbloquearAudio();
 sonar();
 hablar("Notificaciones activadas");
-pedirPermisoNotificaciones();
+await pedirPermisoNotificaciones();
 };
 function avisar(titulo,texto){
 reproducirVoz(texto);
 if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
-if("Notification" in window && Notification.permission==="granted"){
-new Notification(titulo,{body:texto,vibrate:[400,200,400],icon:"../icon-192.png"});
-}
 }
 function escucharPedido(id){
 const caja=document.getElementById("estadoPedido");
@@ -255,7 +270,7 @@ estado.style.color="#c00";
 };
 document.getElementById("btn").onclick=async()=>{
 desbloquearAudio();
-await pedirPermisoNotificaciones();
+let onesignalId=await pedirPermisoNotificaciones();
 const nombre=document.getElementById("nombre").value.trim();
 const telefono=document.getElementById("telefono").value.trim();
 const direccion=document.getElementById("direccion").value.trim();
@@ -266,7 +281,7 @@ const pago=document.getElementById("pago").value;
 if(!nombre||!telefono||!direccion){alert("Completa nombre, teléfono y dirección");return;}
 if(!kilos||kilos<1){alert("Pon cuántos kilos quieres");return;}
 if(latitud===null||longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
-let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud,longitud,ubicacion:linkUbicacion,estado:"Pendiente",fecha:serverTimestamp()});
+let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud,longitud,ubicacion:linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
 localStorage.setItem("ultimoPedidoId",nuevo.id);
 document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 escucharPedido(nuevo.id);
