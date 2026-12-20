@@ -8,6 +8,8 @@
 body{font-family:Arial;background:#f4f4f4;margin:0;padding:16px}
 .p{background:#fff;padding:16px;margin:12px auto;max-width:560px;border-radius:14px;box-shadow:0 2px 10px #0002}
 button{padding:10px;border:0;border-radius:8px;margin:4px;background:#e67e22;color:#fff}
+.mapa{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold}
+.sinmapa{display:block;text-align:center;background:#ddd;color:#777;padding:12px;border-radius:10px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -23,7 +25,8 @@ lista.innerHTML=s.empty?"Sin pedidos todavía":"";
 s.forEach(d=>{
 let p=d.data(),div=document.createElement("div");
 div.className="p";
-div.innerHTML=`<b>${p.nombre}</b> - ${p.estado}<br>${p.kilos} kg = $${p.total}<br>📞 ${p.telefono}<br>📍 ${p.direccion}<br>Pago: ${p.pago}<br>`;
+let linkMapa=p.ubicacion||(p.latitud&&p.longitud?"https://www.google.com/maps?q="+p.latitud+","+p.longitud:"");
+div.innerHTML=`<b>${p.nombre}</b> - ${p.estado}<br>${p.producto||"Masa"}<br>${p.kilos||p.cantidad||"?"} kg = $${p.total||"?"}<br>📞 ${p.telefono}<br>📍 ${p.direccion}<br>Pago: ${p.pago||"Por confirmar"}<br>`+(linkMapa?`<a class="mapa" href="${linkMapa}" target="_blank">📍 Ver ubicación en Google Maps</a>`:`<span class="sinmapa">Sin ubicación guardada</span>`);
 ["Pendiente","En camino","Entregado"].forEach(e=>{
 let b=document.createElement("button");
 b.textContent=e;
