@@ -54,16 +54,48 @@ const db=getFirestore(initializeApp(firebaseConfig));
 const PRECIO_KILO=2800;
 let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
-let pendienteAviso="";
-document.addEventListener("visibilitychange",()=>{
-if(!document.hidden && pendienteAviso){
-avisar("Masas Don Rubén",pendienteAviso);
-pendienteAviso="";
-}
-});
 kilosInput.oninput=()=>{
 document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
 };
+let audioCtx=null,alarma=null;
+let bufferConfirmado=null,bufferCancelado=null;
+function desbloquearAudio(){
+if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+audioCtx.resume();
+cargarVoces();
+}
+async function cargarVoces(){
+try{
+if(!bufferConfirmado){
+let r=await fetch("supedidofueconfirmado.aac");
+bufferConfirmado=await audioCtx.decodeAudioData(await r.arrayBuffer());
+}
+if(!bufferCancelado){
+let r=await fetch("supedidofuecancelado.aac");
+bufferCancelado=await audioCtx.decodeAudioData(await r.arrayBuffer());
+}
+}catch(e){}
+}
+function reproducirVoz(texto){
+desbloquearAudio();
+let buffer=null;
+if(texto.includes("confirmado"))buffer=bufferConfirmado;
+if(texto.includes("cancelado"))buffer=bufferCancelado;
+if(!buffer){alert("No cargó el audio");return;}
+let veces=0;
+function sonarVoz(){
+if(veces>=3)return;
+veces++;
+let fuente=audioCtx.createBufferSource();
+fuente.buffer=buffer;
+let g=audioCtx.createGain();
+g.gain.value=1;
+fuente.connect(g);g.connect(audioCtx.destination);
+fuente.onended=sonarVoz;
+fuente.start();
+}
+sonarVoz();
+}
 speechSynthesis.getVoices();
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 function hablar(texto){
@@ -84,11 +116,6 @@ speechSynthesis.speak(voz);
 }
 decir();
 }
-let audioCtx=null,alarma=null;
-function desbloquearAudio(){
-if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-audioCtx.resume();
-}
 function pararSonido(){
 if(alarma){clearInterval(alarma);alarma=null;}
 }
@@ -100,15 +127,15 @@ function ti(){
 for(let i=0;i<3;i++){
 let o=audioCtx.createOscillator();
 let g=audioCtx.createGain();
-o.frequency.value=1200;
-o.type="square";
-g.gain.value=0.5;
+o.frequency.value=880;
+o.type="sine";
+g.gain.value=0.15;
 o.connect(g);g.connect(audioCtx.destination);
 let t=audioCtx.currentTime+i*0.35;
 o.start(t);o.stop(t+0.25);
 }
 vueltas++;
-if(vueltas>=10)pararSonido();
+if(vueltas>=5)pararSonido();
 }
 ti();
 alarma=setInterval(ti,1500);
@@ -135,7 +162,10 @@ if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 if("Notification" in window && Notification.permission==="granted"){
 new Notification(titulo,{body:texto,vibrate:[400,200,400]});
 }
-hablar(texto);
+setTimeout(()=>{
+pararSonido();
+reproducirVoz(texto);
+},1600);
 }
 function escucharPedido(id){
 const caja=document.getElementById("estadoPedido");
@@ -167,14 +197,15 @@ caja.textContent=textos[estado]||("Estado de tu pedido: "+estado);
 caja.style.background=estado==="Cancelado"?"#f8d7da":estado==="Confirmado"||estado==="Entregado"?"#d4edda":"#fff3cd";
 if(voces[estado]){
 caja.textContent=textos[estado]+" 🔊 Toca aquí pa' escuchar";
-caja.onclick=()=>{pararSonido();hablar(voces[estado]);};
+caja.onclick=()=>{pararSonido();reproducirVoz(voces[estado]);};
 }
-if(estado!==estadoAnterior && voces[estado]){
-if(document.hidden){
-pendienteAviso=voces[estado];
-}else{
+let yaAvisado=localStorage.getItem("estadoAvisado_"+id);
+if(voces[estado] && yaAvisado!==estado && estadoAnterior!==null){
+localStorage.setItem("estadoAvisado_"+id,estado);
 avisar("🌽 Masas Don Rubén",voces[estado]);
 }
+if(voces[estado] && estadoAnterior===null){
+localStorage.setItem("estadoAvisado_"+id,estado);
 }
 estadoAnterior=estado;
 });
