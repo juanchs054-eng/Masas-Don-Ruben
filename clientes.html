@@ -25,13 +25,12 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <div class="mascota">🫓</div>
 <h1>🌽 Masas Don Rubén</h1>
 <p>¡Hola! Soy la Masa. Haz tu pedido aquí 👇</p>
-<button id="btnNotificaciones" type="button">🔔 Activar notificaciones y alarma</button>
+<p><b>🔔 Activa las notificaciones para que te avisen si tu pedido fue confirmado</b></p>
+<button id="btnNotificaciones" type="button">🔔 Activar notificaciones</button>
 <input id="nombre" placeholder="Tu nombre">
 <input id="telefono" placeholder="Tu teléfono" type="tel">
 <input id="direccion" placeholder="Tu dirección">
 <select id="producto">
-<option>Masa para buñuelos</option>
-<option>Masa para arepas</option>
 <option>Masa para empanadas</option>
 </select>
 <input id="kilos" placeholder="¿Cuántos kilos?" type="number" value="1" min="1">
@@ -55,9 +54,65 @@ const db=getFirestore(initializeApp(firebaseConfig));
 const PRECIO_KILO=2800;
 let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
+let pendienteAviso="";
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden && pendienteAviso){
+avisar("Masas Don Rubén",pendienteAviso);
+pendienteAviso="";
+}
+});
 kilosInput.oninput=()=>{
 document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
 };
+speechSynthesis.getVoices();
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function hablar(texto){
+let veces=0;
+speechSynthesis.cancel();
+function decir(){
+if(veces>=3)return;
+veces++;
+let voz=new SpeechSynthesisUtterance(texto);
+voz.lang="es-ES";
+let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("es"));
+if(v)voz.voice=v;
+voz.volume=1;
+voz.rate=0.9;
+voz.onend=decir;
+voz.onerror=decir;
+speechSynthesis.speak(voz);
+}
+decir();
+}
+let audioCtx=null,alarma=null;
+function desbloquearAudio(){
+if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+audioCtx.resume();
+}
+function pararSonido(){
+if(alarma){clearInterval(alarma);alarma=null;}
+}
+function sonar(){
+desbloquearAudio();
+pararSonido();
+let vueltas=0;
+function ti(){
+for(let i=0;i<3;i++){
+let o=audioCtx.createOscillator();
+let g=audioCtx.createGain();
+o.frequency.value=1200;
+o.type="square";
+g.gain.value=0.5;
+o.connect(g);g.connect(audioCtx.destination);
+let t=audioCtx.currentTime+i*0.35;
+o.start(t);o.stop(t+0.25);
+}
+vueltas++;
+if(vueltas>=10)pararSonido();
+}
+ti();
+alarma=setInterval(ti,1500);
+}
 async function pedirPermisoNotificaciones(){
 if("Notification" in window && Notification.permission==="default"){
 await Notification.requestPermission();
@@ -68,37 +123,14 @@ document.getElementById("btnNotificaciones").textContent="✅ Notificaciones act
 document.getElementById("btnNotificaciones").textContent="❌ Notificaciones bloqueadas en el celular";
 }
 }
-document.getElementById("btnNotificaciones").onclick=async()=>{
-await pedirPermisoNotificaciones();
-avisar("Notificaciones activadas","Ya te avisaremos de tu pedido");
+document.getElementById("btnNotificaciones").onclick=()=>{
+desbloquearAudio();
+sonar();
+hablar("Notificaciones activadas");
+pedirPermisoNotificaciones();
 };
-function sonarAlarma(){
-try{
-let ctx=new(window.AudioContext||window.webkitAudioContext)();
-[0,400,800].forEach(t=>{
-let o=ctx.createOscillator(),g=ctx.createGain();
-o.connect(g);g.connect(ctx.destination);
-o.frequency.value=880;
-g.gain.value=0.25;
-o.start(ctx.currentTime+t/1000);
-o.stop(ctx.currentTime+t/1000+0.3);
-});
-}catch(e){}
-}
-function hablar(texto){
-try{
-speechSynthesis.cancel();
-for(let i=0;i<3;i++){
-let voz=new SpeechSynthesisUtterance(texto);
-voz.lang="es-CO";
-voz.rate=0.95;
-voz.volume=1;
-speechSynthesis.speak(voz);
-}
-}catch(e){}
-}
 function avisar(titulo,texto){
-sonarAlarma();
+sonar();
 if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 if("Notification" in window && Notification.permission==="granted"){
 new Notification(titulo,{body:texto,vibrate:[400,200,400]});
@@ -133,8 +165,16 @@ let voces={
 };
 caja.textContent=textos[estado]||("Estado de tu pedido: "+estado);
 caja.style.background=estado==="Cancelado"?"#f8d7da":estado==="Confirmado"||estado==="Entregado"?"#d4edda":"#fff3cd";
-if(estadoAnterior!==null && estado!==estadoAnterior && voces[estado]){
+if(voces[estado]){
+caja.textContent=textos[estado]+" 🔊 Toca aquí pa' escuchar";
+caja.onclick=()=>{pararSonido();hablar(voces[estado]);};
+}
+if(estado!==estadoAnterior && voces[estado]){
+if(document.hidden){
+pendienteAviso=voces[estado];
+}else{
 avisar("🌽 Masas Don Rubén",voces[estado]);
+}
 }
 estadoAnterior=estado;
 });
@@ -164,6 +204,7 @@ estado.style.color="#c00";
 );
 };
 document.getElementById("btn").onclick=async()=>{
+desbloquearAudio();
 await pedirPermisoNotificaciones();
 const nombre=document.getElementById("nombre").value.trim();
 const telefono=document.getElementById("telefono").value.trim();
