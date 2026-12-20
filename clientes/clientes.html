@@ -11,12 +11,17 @@
 <script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
+try{
 await OneSignal.init({
 appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
 serviceWorkerPath:"Masas-Don-Ruben/clientes/push/OneSignalSDKWorker.js",
 serviceWorkerParam:{scope:"/Masas-Don-Ruben/clientes/push/"}
 });
 window.oneSignalListo=OneSignal;
+alert("OneSignal listo");
+}catch(e){
+alert("Error OneSignal: "+e.message);
+}
 });
 </script>
 <style>
