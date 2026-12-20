@@ -1,7 +1,7 @@
 {
   "name": "Masas Don Rubén - Pedidos",
   "short_name": "Don Rubén",
-  "start_url": "./index.html",
+  "start_url": "./clientes.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff8e7",
