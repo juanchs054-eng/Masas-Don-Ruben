@@ -15,6 +15,7 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 #btnUbicacion{background:#25D366}
 #msg{color:green;font-weight:bold}
 #estadoUbicacion{font-weight:bold;color:#c00}
+#total{font-size:20px;font-weight:bold;color:#b8860b}
 </style>
 </head>
 <body>
@@ -26,14 +27,17 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <input id="telefono" placeholder="Tu teléfono" type="tel">
 <input id="direccion" placeholder="Tu dirección">
 <select id="producto">
-<option>Masa para buñuelos 500g</option>
-<option>Masa para buñuelos 1kg</option>
-<option>Masa para arepas 500g</option>
-<option>Masa para arepas 1kg</option>
-<option>Masa para empanadas 500g</option>
-<option>Masa para empanadas 1kg</option>
+<option>Masa para buñuelos</option>
+<option>Masa para arepas</option>
+<option>Masa para empanadas</option>
 </select>
-<input id="cantidad" placeholder="Cantidad" type="number" value="1" min="1">
+<input id="kilos" placeholder="¿Cuántos kilos?" type="number" value="1" min="1">
+<p id="total">Total: $28</p>
+<select id="pago">
+<option>Efectivo</option>
+<option>Transferencia</option>
+<option>Por confirmar</option>
+</select>
 <button id="btnUbicacion" type="button">📍 Poner mi ubicación actual</button>
 <p id="estadoUbicacion">⚠️ La ubicación es obligatoria</p>
 <button id="btn">Enviar pedido</button>
@@ -44,7 +48,12 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app
 import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
+const PRECIO_KILO=28;
 let latitud=null,longitud=null,linkUbicacion="";
+const kilosInput=document.getElementById("kilos");
+kilosInput.oninput=()=>{
+document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
+};
 document.getElementById("btnUbicacion").onclick=()=>{
 const estado=document.getElementById("estadoUbicacion");
 estado.textContent="📍 Buscando tu ubicación...";
@@ -72,10 +81,13 @@ const nombre=document.getElementById("nombre").value.trim();
 const telefono=document.getElementById("telefono").value.trim();
 const direccion=document.getElementById("direccion").value.trim();
 const producto=document.getElementById("producto").value;
-const cantidad=document.getElementById("cantidad").value;
+const kilos=Number(kilosInput.value);
+const total=kilos*PRECIO_KILO;
+const pago=document.getElementById("pago").value;
 if(!nombre||!telefono||!direccion){alert("Completa nombre, teléfono y dirección");return;}
+if(!kilos||kilos<1){alert("Pon cuántos kilos quieres");return;}
 if(latitud===null||longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
-await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,cantidad,latitud,longitud,ubicacion:linkUbicacion,estado:"Pendiente",fecha:serverTimestamp()});
+await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud,longitud,ubicacion:linkUbicacion,estado:"Pendiente",fecha:serverTimestamp()});
 document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 };
 </script>
