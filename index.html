@@ -3996,5 +3996,38 @@ window.actualizarPedidoFirebase=function(id,estado){
   updateDoc(doc(db2,"pedidos",id),{estado:estado}).catch(function(e){console.log(e);});
 };
 </script>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,doc,getDoc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const db3=getFirestore(getApp());
+window.actualizarPedidoFirebase=async function(id,estado){
+  try{
+    const ref=doc(db3,"pedidos",id);
+    const snap=await getDoc(ref);
+    await updateDoc(ref,{estado:estado});
+    const onesignalId=snap.exists()?snap.data().onesignalId:"";
+    if(!onesignalId){showToast("⚠️ Ese cliente no activó notificaciones");return;}
+    const textos={
+      "Confirmado":["✅ Pedido confirmado","Su pedido fue confirmado 🌽"],
+      "Cancelado":["❌ Pedido cancelado","Su pedido fue cancelado"],
+      "En camino":["🛵 Pedido en camino","Su pedido va en camino"],
+      "Entregado":["🎉 Pedido entregado","¡Gracias por su compra!"]
+    };
+    const t=textos[estado];
+    if(!t)return;
+    await fetch("https://masas-push.juanchs054.workers.dev",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        para:"cliente",
+        onesignalId:onesignalId,
+        titulo:t[0],
+        mensaje:t[1],
+        url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/clientes/clientes.html"
+      })
+    });
+  }catch(e){console.log(e);}
+};
+</script>
 </body>
 </html>
