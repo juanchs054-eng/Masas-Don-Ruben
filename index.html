@@ -1,5 +1,15 @@
 <!DOCTYPE html>
 <html lang="es-MX">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "69e68021-fbf5-4a96-a827-3c0f49e679fb",
+      serviceWorkerPath: "sw.js",
+    });
+  });
+</script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
