@@ -3943,5 +3943,58 @@ setTimeout(function(){
   });
 },1500);
 </script>
+<style>
+.status-chip[data-state="Confirmado"]{background:#d7f0d7;color:#146c2e}
+.status-chip[data-state="Cancelado"]{background:#f6d7d7;color:#8b1a1a}
+</style>
+<script>
+(function(){
+  var b=document.querySelector('button[onclick="activarAdminGrande()"]');
+  if(b){
+    b.textContent='🔔';
+    b.title='Activar admin';
+    b.style.cssText='position:fixed;top:64px;right:10px;z-index:9999;background:#e67e22;color:#fff;border:0;width:42px;height:42px;border-radius:50%;font-size:19px;box-shadow:0 2px 8px #0004';
+  }
+  window.cambiarEstadoOnline=function(id,estado,btn){
+    if(estado==='Cancelado' && btn.dataset.armed!=='true'){
+      btn.dataset.armed='true'; btn.textContent='¿Seguro? Toca otra vez'; return;
+    }
+    var o=appState.orders.find(function(x){return x.id===id;});
+    if(!o)return;
+    o.status=estado;
+    renderApp(); persistState();
+    showToast('Pedido #'+o.orderNum+' '+estado.toLowerCase()+' ✅');
+    if(id.indexOf('online-')===0 && window.actualizarPedidoFirebase){
+      window.actualizarPedidoFirebase(id.replace('online-',''),estado);
+    }
+  };
+  function ponerBotones(){
+    document.querySelectorAll('.order-card[data-expanded="true"] .order-details').forEach(function(det){
+      if(det.querySelector('.confirm-cancel-row'))return;
+      var card=det.closest('.order-card');
+      var id=card.dataset.orderId;
+      var o=appState.orders.find(function(x){return x.id===id;});
+      if(!o || o.status==='Entregado' || o.status==='Cancelado')return;
+      var row=document.createElement('div');
+      row.className='confirm-cancel-row';
+      row.style.cssText='display:flex;gap:8px;margin-top:10px';
+      row.innerHTML=
+        '<button type="button" class="btn btn-ok btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Confirmado\',this)">✅ Confirmar pedido</button>'+
+        '<button type="button" class="btn btn-danger-outline btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Cancelado\',this)">❌ Cancelar pedido</button>';
+      det.appendChild(row);
+    });
+  }
+  new MutationObserver(ponerBotones).observe(document.body,{childList:true,subtree:true});
+  ponerBotones();
+})();
+</script>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,doc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const db2=getFirestore(getApp());
+window.actualizarPedidoFirebase=function(id,estado){
+  updateDoc(doc(db2,"pedidos",id),{estado:estado}).catch(function(e){console.log(e);});
+};
+</script>
 </body>
 </html>
