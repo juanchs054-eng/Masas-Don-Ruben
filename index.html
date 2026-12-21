@@ -1,15 +1,5 @@
 <!DOCTYPE html>
 <html lang="es-MX">
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "69e68021-fbf5-4a96-a827-3c0f49e679fb",
-      serviceWorkerPath: "sw.js",
-    });
-  });
-</script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3886,6 +3876,72 @@ async function initApp() {
 }
 
 initApp();
+</script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+  await OneSignal.init({
+    appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
+    serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
+    serviceWorkerParam:{scope:"/Masas-Don-Ruben/admin/push/"}
+  });
+  await OneSignal.User.addTag("tipo","admin");
+  window.oneSignalAdmin=OneSignal;
+});
+async function activarAdminGrande(){
+  if(!window.oneSignalAdmin){alert("Espera unos segundos y vuelve a tocar");return;}
+  await window.oneSignalAdmin.Notifications.requestPermission();
+  await window.oneSignalAdmin.User.PushSubscription.optIn();
+  alert("Admin grande activado ✅");
+}
+</script>
+<button onclick="activarAdminGrande()" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#e67e22;color:#fff;border:0;padding:12px 16px;border-radius:30px;font-weight:bold;box-shadow:0 2px 10px #0005">🔔 Activar admin</button>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,query,orderBy,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
+const db=getFirestore(initializeApp(firebaseConfig));
+setTimeout(function(){
+  onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),function(s){
+    let vistos=JSON.parse(localStorage.getItem("pedidosOnlineVistos")||"[]");
+    let cambio=false;
+    s.forEach(function(d){
+      if(vistos.includes(d.id))return;
+      vistos.push(d.id); cambio=true;
+      let p=d.data();
+      if(p.estado==="Entregado")return;
+      let kilos=Number(p.kilos||p.cantidad||1);
+      let total=Number(p.total||0);
+      let ahora=new Date();
+      appState.orders.push({
+        id:"online-"+d.id,
+        orderNum:appState.orders.length+1,
+        colorSlot:appState.orders.length%6,
+        client:p.nombre||"Cliente online",
+        kilos:kilos,
+        pricePerKilo:kilos?Math.round(total/kilos*100)/100:appState.pricePerKilo,
+        total:total,
+        status:(p.estado==="En camino"?"En camino":"Pendiente"),
+        address:p.direccion||"Sin dirección",
+        location:"Pedido online",
+        plusCode:"",
+        coords:(p.latitud&&p.longitud)?(p.latitud+", "+p.longitud):"",
+        phone:p.telefono||"",
+        payment:p.pago||"Por confirmar",
+        channel:"Online",
+        courier:(appState.couriers&&appState.couriers[0])||"Sin asignar",
+        podPin:String(1000+Math.floor(Math.random()*8999)),
+        dateISO:ahora.toISOString().slice(0,10),
+        createdAt:String(ahora.getHours()).padStart(2,"0")+":"+String(ahora.getMinutes()).padStart(2,"0")
+      });
+      showToast("🔔 Pedido online de "+(p.nombre||"cliente"));
+    });
+    localStorage.setItem("pedidosOnlineVistos",JSON.stringify(vistos));
+    if(cambio){reindexOrders();renderApp();persistState();}
+  });
+},1500);
 </script>
 </body>
 </html>
