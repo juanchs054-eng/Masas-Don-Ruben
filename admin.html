@@ -36,7 +36,7 @@ button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-w
 .llamar{background:#555}
 .wa{background:#25D366}
 .caminoBtn{background:#f4b400;color:#333}
-.entregadoBtn{background:#128C4B}
+.transferenciaBtn{background:#6a1b9a}
 .no pagoBtn{background:#6a1b9a}
 .fila{display:flex;gap:8px}
 .fila button{flex:1}
@@ -82,6 +82,9 @@ function avisarCliente(p,titulo,mensaje){
 if(!p.onesignalId)return;
 fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"cliente",onesignalId:p.onesignalId,titulo,mensaje,url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/clientes/clientes.html"})}).catch(()=>{});
 }
+window.marcarTransferencia=async(id)=>{
+await updateDoc(doc(db,"pedidos",id),{pago:"Transferencia ✅ Pagado"});
+};
 window.cambiarEstado=async(id,estado)=>{
 let snap=window._pedidos[id];
 await updateDoc(doc(db,"pedidos",id),{estado});
@@ -109,6 +112,7 @@ ${p.ubicacion?`<button class="mapa" onclick="window.open('${p.ubicacion}','_blan
 <button class="wa" onclick="window.open('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>
 </div>
 ${p.estado==="Confirmado"?`<button class="caminoBtn" onclick="cambiarEstado('${d.id}','En camino')">🛵 Voy en camino</button>`:""}
+${(p.pago||"").includes("Pagado")?"":`<button class="transferenciaBtn" onclick="marcarTransferencia('${d.id}')">💳 Pagó por transferencia</button>`}
 <button class="entregadoBtn" onclick="cambiarEstado('${d.id}','Entregado')">🎉 Entregado</button>
 </div>`;
 });
