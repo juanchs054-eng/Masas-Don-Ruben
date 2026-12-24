@@ -308,7 +308,7 @@ let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,produ
 localStorage.setItem("ultimoPedidoId",nuevo.id);
 document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 escucharPedido(nuevo.id);
-fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/admin.html"})}).catch(()=>{});
+fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/"})}).catch(()=>{});
 };
 </script>
 </body>
