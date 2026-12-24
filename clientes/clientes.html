@@ -69,10 +69,10 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <div id="estadoPedido"></div>
 </div>
 <script>
-  ["nombre","telefono","direccion"].forEach(id=>{
- const el=document.getElementById(id);
- el.value=localStorage.getItem("cliente_"+id)||"";
- el.addEventListener("input",()=>localStorage.setItem("cliente_"+id,el.value));
+["nombre","telefono","direccion"].forEach(id=>{
+const el=document.getElementById(id);
+el.value=localStorage.getItem("cliente_"+id)||"";
+el.addEventListener("input",()=>localStorage.setItem("cliente_"+id,el.value));
 });
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("sw.js");
@@ -112,11 +112,11 @@ const db=getFirestore(initializeApp(firebaseConfig));
 const PRECIO_KILO=2800;
 let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
-  latitud=parseFloat(localStorage.getItem("cliente_lat"))||null;
+latitud=parseFloat(localStorage.getItem("cliente_lat"))||null;
 longitud=parseFloat(localStorage.getItem("cliente_lng"))||null;
-linkUbicacion=localStorage.getItem("cliente_linkUbicacion")||null;
-if(linkUbicacion)document.getElementById("estadoUbicacion").textContent="✅ Ubicación guardada";
-if(localStorage.getItem("cliente_notif"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
+linkUbicacion=localStorage.getItem("cliente_linkUbicacion")||"";
+if(linkUbicacion&&latitud!==null){let e=document.getElementById("estadoUbicacion");e.innerHTML='✅ Ubicación guardada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';e.style.color="green";document.getElementById("btnUbicacion").textContent="✅ Ubicación guardada";}
+if(localStorage.getItem("cliente_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
 kilosInput.oninput=()=>{
 document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
 };
@@ -206,6 +206,7 @@ alarma=setInterval(ti,1500);
 async function pedirPermisoNotificaciones(){
 let id=await obtenerIdOneSignal();
 if(id){
+localStorage.setItem("cliente_notif","1");
 document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
 }else if("Notification" in window && Notification.permission==="denied"){
 document.getElementById("btnNotificaciones").textContent="❌ Notificaciones bloqueadas en el celular";
@@ -277,12 +278,13 @@ navigator.geolocation.getCurrentPosition(
 latitud=pos.coords.latitude;
 longitud=pos.coords.longitude;
 linkUbicacion="https://www.google.com/maps?q="+latitud+","+longitud;
+localStorage.setItem("cliente_lat",latitud);localStorage.setItem("cliente_lng",longitud);localStorage.setItem("cliente_linkUbicacion",linkUbicacion);
 estado.innerHTML='✅ Ubicación agregada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';
 estado.style.color="green";
 document.getElementById("btnUbicacion").textContent="✅ Ubicación actual puesta";
 },
 ()=>{
-latitud=null;longitud=null;linkUbicacion="";
+if(linkUbicacion){estado.innerHTML='✅ Ubicación guardada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';estado.style.color="green";return;}
 estado.textContent="❌ Tienes que permitir la ubicación pa' poder pedir";
 estado.style.color="#c00";
 },
@@ -306,7 +308,7 @@ let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,produ
 localStorage.setItem("ultimoPedidoId",nuevo.id);
 document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 escucharPedido(nuevo.id);
-  fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/admin.html"})}).catch(()=>{});
+fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/admin.html"})}).catch(()=>{});
 };
 </script>
 </body>
