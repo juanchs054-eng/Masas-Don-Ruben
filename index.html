@@ -3879,6 +3879,13 @@ initApp();
 </script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
+window.pintarCampanaAdmin=function(){
+  var b=document.querySelector('button[onclick="activarAdminGrande()"]');
+  if(!b||!window.oneSignalAdmin)return;
+  var ok=window.oneSignalAdmin.Notifications.permission && window.oneSignalAdmin.User.PushSubscription.optedIn;
+  b.textContent=ok?'✅':'🔔';
+  b.title=ok?'Admin activado':'Activar admin';
+};
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
   await OneSignal.init({
@@ -3886,14 +3893,22 @@ OneSignalDeferred.push(async function(OneSignal){
     serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
     serviceWorkerParam:{scope:"/Masas-Don-Ruben/admin/push/"}
   });
-  await OneSignal.User.addTag("tipo","admin");
   window.oneSignalAdmin=OneSignal;
+  if(OneSignal.User.PushSubscription.optedIn){
+    await OneSignal.User.addTag("tipo","admin");
+  }
+  OneSignal.User.PushSubscription.addEventListener("change",function(){
+    window.pintarCampanaAdmin();
+  });
+  window.pintarCampanaAdmin();
 });
 async function activarAdminGrande(){
   if(!window.oneSignalAdmin){alert("Espera unos segundos y vuelve a tocar");return;}
   await window.oneSignalAdmin.Notifications.requestPermission();
   await window.oneSignalAdmin.User.PushSubscription.optIn();
-  alert("Admin grande activado ✅");
+  await window.oneSignalAdmin.User.addTag("tipo","admin");
+  window.pintarCampanaAdmin();
+  alert(window.oneSignalAdmin.User.PushSubscription.optedIn ? "Admin grande activado ✅" : "⚠️ No quedó activado, revisa el permiso de notificaciones");
 }
 </script>
 <button onclick="activarAdminGrande()" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#e67e22;color:#fff;border:0;padding:12px 16px;border-radius:30px;font-weight:bold;box-shadow:0 2px 10px #0005">🔔 Activar admin</button>
