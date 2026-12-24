@@ -112,6 +112,11 @@ const db=getFirestore(initializeApp(firebaseConfig));
 const PRECIO_KILO=2800;
 let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
+  latitud=parseFloat(localStorage.getItem("cliente_lat"))||null;
+longitud=parseFloat(localStorage.getItem("cliente_lng"))||null;
+linkUbicacion=localStorage.getItem("cliente_linkUbicacion")||null;
+if(linkUbicacion)document.getElementById("estadoUbicacion").textContent="✅ Ubicación guardada";
+if(localStorage.getItem("cliente_notif"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
 kilosInput.oninput=()=>{
 document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
 };
