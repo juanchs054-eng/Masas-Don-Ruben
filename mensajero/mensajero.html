@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masas Don Rubén - Mensajero</title>
+<meta name="theme-color" content="#25D366">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+try{
+await OneSignal.init({
+appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
+serviceWorkerPath:"clientes/push/OneSignalSDKWorker.js",
+serviceWorkerParam:{scope:"/Masas-Don-Ruben/clientes/push/"}
+});
+window.oneSignalListo=OneSignal;
+await OneSignal.User.addTag("tipo","mensajero");
+}catch(e){console.log(e);}
+});
+</script>
+<style>
+body{font-family:Arial;background:#eef7ee;margin:0;padding:14px;color:#333}
+h1{text-align:center;color:#128C4B;margin:6px 0}
+.sub{text-align:center;color:#555;margin-top:0}
+button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:8px;color:#fff}
+#btnNotificaciones{background:#6a1b9a}
+.tarjeta{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 3px 14px #0002}
+.tarjeta h2{margin:0 0 6px;font-size:20px}
+.dato{margin:4px 0;font-size:16px}
+.estado{display:inline-block;padding:5px 12px;border-radius:20px;font-weight:bold;background:#fff3cd}
+.estado.camino{background:#cfe2ff}
+.mapa{background:#1565c0}
+.llamar{background:#555}
+.wa{background:#25D366}
+.caminoBtn{background:#f4b400;color:#333}
+.transferenciaBtn{background:#6a1b9a}
+.no pagoBtn{background:#6a1b9a}
+.fila{display:flex;gap:8px}
+.fila button{flex:1}
+#vacio{text-align:center;font-size:18px;color:#777;margin-top:40px;display:none}
+</style>
+</head>
+<body>
+<h1>🛵 Mensajero</h1>
+<p class="sub">🌽 Masas Don Rubén</p>
+<button id="btnNotificaciones" type="button">🔔 Activar notificaciones</button>
+<div id="lista"></div>
+<p id="vacio">😴 No hay pedidos pa' entregar</p>
+<script>
+if(localStorage.getItem("mensajero_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
+async function obtenerIdOneSignal(){
+try{
+if(!window.oneSignalListo)return "";
+await window.oneSignalListo.Notifications.requestPermission();
+await window.oneSignalListo.User.PushSubscription.optIn();
+await window.oneSignalListo.User.addTag("tipo","mensajero");
+for(let i=0;i<20;i++){
+let id=window.oneSignalListo.User.PushSubscription.id;
+if(id)return id;
+await new Promise(r=>setTimeout(r,500));
+}
+return "";
+}catch(e){return "";}
+}
+document.getElementById("btnNotificaciones").onclick=async()=>{
+let id=await obtenerIdOneSignal();
+if(id){localStorage.setItem("mensajero_notif","1");document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";}
+else if("Notification" in window&&Notification.permission==="denied")document.getElementById("btnNotificaciones").textContent="❌ Notificaciones bloqueadas en el celular";
+};
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
+const db=getFirestore(initializeApp(firebaseConfig));
+const lista=document.getElementById("lista");
+const vacio=document.getElementById("vacio");
+function avisarCliente(p,titulo,mensaje){
+if(!p.onesignalId)return;
+fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"cliente",onesignalId:p.onesignalId,titulo,mensaje,url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/clientes/clientes.html"})}).catch(()=>{});
+}
+window.marcarTransferencia=async(id)=>{
+await updateDoc(doc(db,"pedidos",id),{pago:"Transferencia ✅ Pagado"});
+};
+window.cambiarEstado=async(id,estado)=>{
+let snap=window._pedidos[id];
+await updateDoc(doc(db,"pedidos",id),{estado});
+if(estado==="En camino")avisarCliente(snap,"🛵 Masas Don Rubén","Tu pedido va en camino");
+if(estado==="Entregado")avisarCliente(snap,"🎉 Masas Don Rubén","Tu pedido fue entregado. ¡Gracias!");
+};
+onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),s=>{
+window._pedidos={};
+let html="";
+s.forEach(d=>{
+let p=d.data();
+if(p.estado!=="Confirmado"&&p.estado!=="En camino")return;
+window._pedidos[d.id]=p;
+let tel=(p.telefono||"").replace(/\D/g,"");
+let wa=tel.length===10?"57"+tel:tel;
+html+=`<div class="tarjeta">
+<span class="estado ${p.estado==="En camino"?"camino":""}">${p.estado==="En camino"?"🛵 En camino":"✅ Confirmado"}</span>
+<h2>${p.nombre||"Cliente"}</h2>
+<p class="dato">📍 ${p.direccion||""}</p>
+<p class="dato">🫓 ${p.producto||""} - <b>${p.kilos||""} kg</b></p>
+<p class="dato">💵 Cobrar: <b>$${Number(p.total||0).toLocaleString()}</b> (${p.pago||""})</p>
+${p.ubicacion?`<button class="mapa" onclick="window.open('${p.ubicacion}','_blank')">🗺️ Ver ubicación en el mapa</button>`:""}
+<div class="fila">
+<button class="llamar" onclick="location.href='tel:${tel}'">📞 Llamar</button>
+<button class="wa" onclick="window.open('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>
+</div>
+${p.estado==="Confirmado"?`<button class="caminoBtn" onclick="cambiarEstado('${d.id}','En camino')">🛵 Voy en camino</button>`:""}
+${(p.pago||"").includes("Pagado")?"":`<button class="transferenciaBtn" onclick="marcarTransferencia('${d.id}')">💳 Pagó por transferencia</button>`}
+<button class="entregadoBtn" onclick="cambiarEstado('${d.id}','Entregado')">🎉 Entregado</button>
+</div>`;
+});
+lista.innerHTML=html;
+vacio.style.display=html?"none":"block";
+});
+</script>
+</body>
+</html>
