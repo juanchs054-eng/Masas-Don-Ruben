@@ -69,6 +69,11 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <div id="estadoPedido"></div>
 </div>
 <script>
+  ["nombre","telefono","direccion"].forEach(id=>{
+ const el=document.getElementById(id);
+ el.value=localStorage.getItem("cliente_"+id)||"";
+ el.addEventListener("input",()=>localStorage.setItem("cliente_"+id,el.value));
+});
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("sw.js");
 }
