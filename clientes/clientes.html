@@ -92,6 +92,10 @@ document.getElementById("btnInstalar").style.display="none";
 };
 async function obtenerIdOneSignal(){
 try{
+let apkId=new URLSearchParams(location.search).get("apkId");
+if(apkId)localStorage.setItem("apk_onesignal_id",apkId);
+let guardado=localStorage.getItem("apk_onesignal_id");
+if(guardado)return guardado;
 if(!window.oneSignalListo)return "";
 await window.oneSignalListo.Notifications.requestPermission();
 await window.oneSignalListo.User.PushSubscription.optIn();
@@ -152,8 +156,7 @@ veces++;
 let fuente=audioCtx.createBufferSource();
 fuente.buffer=buffer;
 let g=audioCtx.createGain();
-g.gain.value=1;
-fuente.connect(g);g.connect(audioCtx.destination);
+g.gain.value=1;fuente.connect(g);g.connect(audioCtx.destination);
 fuente.onended=sonarVoz;
 fuente.start();
 }
