@@ -267,7 +267,8 @@ hablar("Notificaciones activadas");
 await pedirPermisoNotificaciones();
 };
 function avisar(titulo,texto){
-reproducirVoz(texto);
+let esApk=new URLSearchParams(location.search).get("apkId")||localStorage.getItem("apk_onesignal_id");
+if(!esApk)reproducirVoz(texto);
 if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 }
 function escucharPedido(id){
