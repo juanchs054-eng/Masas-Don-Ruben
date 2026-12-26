@@ -47,7 +47,7 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <h1>🌽 Masas Don Rubén</h1>
 <p>¡Hola! Soy la Masa. Haz tu pedido aquí 👇</p>
 <button id="btnInstalar" type="button">📲 Instalar la app</button>
-<p><b>🔔 Activa las notificaciones para que te avisen si tu pedido fue confirmado</b></p>
+<p id="textoNotificaciones"><b>🔔 Activa las notificaciones para que te avisen si tu pedido fue confirmado</b></p>
 <button id="btnNotificaciones" type="button">🔔 Activar notificaciones</button>
 <input id="nombre" placeholder="Tu nombre">
 <input id="telefono" placeholder="Tu teléfono" type="tel">
@@ -90,6 +90,12 @@ await eventoInstalar.userChoice;
 eventoInstalar=null;
 document.getElementById("btnInstalar").style.display="none";
 };
+let esApk=new URLSearchParams(location.search).get("apkId")||localStorage.getItem("apk_onesignal_id")||window.Capacitor;
+if(esApk){
+document.getElementById("btnNotificaciones").style.display="none";
+document.getElementById("textoNotificaciones").style.display="none";
+document.getElementById("btnInstalar").style.display="none";
+}
 async function obtenerIdOneSignal(){
 try{
 let apkId=new URLSearchParams(location.search).get("apkId");
@@ -276,8 +282,7 @@ const estado=document.getElementById("estadoUbicacion");
 estado.textContent="📍 Buscando tu ubicación...";
 estado.style.color="#b8860b";
 if(!navigator.geolocation){estado.textContent="❌ Tu celular no permite ubicación";return;}
-navigator.geolocation.getCurrentPosition(
-(pos)=>{
+function ponerUbicacion(pos){
 latitud=pos.coords.latitude;
 longitud=pos.coords.longitude;
 linkUbicacion="https://www.google.com/maps?q="+latitud+","+longitud;
@@ -285,14 +290,14 @@ localStorage.setItem("cliente_lat",latitud);localStorage.setItem("cliente_lng",l
 estado.innerHTML='✅ Ubicación agregada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';
 estado.style.color="green";
 document.getElementById("btnUbicacion").textContent="✅ Ubicación actual puesta";
-},
-()=>{
-if(linkUbicacion){estado.innerHTML='✅ Ubicación guardada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';estado.style.color="green";return;}
-estado.textContent="❌ Tienes que permitir la ubicación pa' poder pedir";
+}
+navigator.geolocation.getCurrentPosition(ponerUbicacion,(err1)=>{
+estado.textContent="📍 Buscando otra vez...";
+navigator.geolocation.getCurrentPosition(ponerUbicacion,(err)=>{
+estado.textContent="❌ Error ubicación código "+err.code+": "+err.message;
 estado.style.color="#c00";
-},
-{enableHighAccuracy:true,timeout:15000}
-);
+},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 };
 document.getElementById("btn").onclick=async()=>{
 desbloquearAudio();
