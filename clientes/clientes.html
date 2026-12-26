@@ -337,7 +337,7 @@ localStorage.setItem("ultimoPedidoId",nuevo.id);
 msg.textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 msg.style.color="green";
 escucharPedido(nuevo.id);
-fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/"})}).catch(()=>{});
+fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/",canal:"pedidos_nuevos"})}).catch(()=>{});
 }catch(e){
 msg.textContent="❌ Error al enviar: "+e.message;
 msg.style.color="#c00";
