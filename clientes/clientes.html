@@ -96,6 +96,39 @@ document.getElementById("btnNotificaciones").style.display="none";
 document.getElementById("textoNotificaciones").style.display="none";
 document.getElementById("btnInstalar").style.display="none";
 }
+window.latitud=parseFloat(localStorage.getItem("cliente_lat"))||null;
+window.longitud=parseFloat(localStorage.getItem("cliente_lng"))||null;
+window.linkUbicacion=localStorage.getItem("cliente_linkUbicacion")||"";
+if(window.linkUbicacion&&window.latitud!==null){
+let e=document.getElementById("estadoUbicacion");
+e.innerHTML='✅ Ubicación guardada. <a href="'+window.linkUbicacion+'" target="_blank">Ver en el mapa</a>';
+e.style.color="green";
+document.getElementById("btnUbicacion").textContent="✅ Ubicación guardada";
+}
+document.getElementById("btnUbicacion").onclick=()=>{
+const estado=document.getElementById("estadoUbicacion");
+estado.textContent="📍 Buscando tu ubicación...";
+estado.style.color="#b8860b";
+if(!navigator.geolocation){estado.textContent="❌ Tu celular no permite ubicación";return;}
+function ponerUbicacion(pos){
+window.latitud=pos.coords.latitude;
+window.longitud=pos.coords.longitude;
+window.linkUbicacion="https://www.google.com/maps?q="+window.latitud+","+window.longitud;
+localStorage.setItem("cliente_lat",window.latitud);
+localStorage.setItem("cliente_lng",window.longitud);
+localStorage.setItem("cliente_linkUbicacion",window.linkUbicacion);
+estado.innerHTML='✅ Ubicación agregada. <a href="'+window.linkUbicacion+'" target="_blank">Ver en el mapa</a>';
+estado.style.color="green";
+document.getElementById("btnUbicacion").textContent="✅ Ubicación actual puesta";
+}
+navigator.geolocation.getCurrentPosition(ponerUbicacion,(err1)=>{
+estado.textContent="📍 Buscando otra vez...";
+navigator.geolocation.getCurrentPosition(ponerUbicacion,(err)=>{
+estado.textContent="❌ Error ubicación código "+err.code+": "+err.message;
+estado.style.color="#c00";
+},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+};
 async function obtenerIdOneSignal(){
 try{
 let apkId=new URLSearchParams(location.search).get("apkId");
@@ -120,12 +153,7 @@ import{getFirestore,collection,addDoc,serverTimestamp,doc,onSnapshot}from"https:
 const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
 const PRECIO_KILO=2800;
-let latitud=null,longitud=null,linkUbicacion="";
 const kilosInput=document.getElementById("kilos");
-latitud=parseFloat(localStorage.getItem("cliente_lat"))||null;
-longitud=parseFloat(localStorage.getItem("cliente_lng"))||null;
-linkUbicacion=localStorage.getItem("cliente_linkUbicacion")||"";
-if(linkUbicacion&&latitud!==null){let e=document.getElementById("estadoUbicacion");e.innerHTML='✅ Ubicación guardada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';e.style.color="green";document.getElementById("btnUbicacion").textContent="✅ Ubicación guardada";}
 if(localStorage.getItem("cliente_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
 kilosInput.oninput=()=>{
 document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
@@ -277,28 +305,6 @@ estadoAnterior=estado;
 }
 let ultimoPedido=localStorage.getItem("ultimoPedidoId");
 if(ultimoPedido)escucharPedido(ultimoPedido);
-document.getElementById("btnUbicacion").onclick=()=>{
-const estado=document.getElementById("estadoUbicacion");
-estado.textContent="📍 Buscando tu ubicación...";
-estado.style.color="#b8860b";
-if(!navigator.geolocation){estado.textContent="❌ Tu celular no permite ubicación";return;}
-function ponerUbicacion(pos){
-latitud=pos.coords.latitude;
-longitud=pos.coords.longitude;
-linkUbicacion="https://www.google.com/maps?q="+latitud+","+longitud;
-localStorage.setItem("cliente_lat",latitud);localStorage.setItem("cliente_lng",longitud);localStorage.setItem("cliente_linkUbicacion",linkUbicacion);
-estado.innerHTML='✅ Ubicación agregada. <a href="'+linkUbicacion+'" target="_blank">Ver en el mapa</a>';
-estado.style.color="green";
-document.getElementById("btnUbicacion").textContent="✅ Ubicación actual puesta";
-}
-navigator.geolocation.getCurrentPosition(ponerUbicacion,(err1)=>{
-estado.textContent="📍 Buscando otra vez...";
-navigator.geolocation.getCurrentPosition(ponerUbicacion,(err)=>{
-estado.textContent="❌ Error ubicación código "+err.code+": "+err.message;
-estado.style.color="#c00";
-},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
-},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
-};
 document.getElementById("btn").onclick=async()=>{
 desbloquearAudio();
 let onesignalId=await pedirPermisoNotificaciones();
@@ -311,8 +317,8 @@ const total=kilos*PRECIO_KILO;
 const pago=document.getElementById("pago").value;
 if(!nombre||!telefono||!direccion){alert("Completa nombre, teléfono y dirección");return;}
 if(!kilos||kilos<1){alert("Pon cuántos kilos quieres");return;}
-if(latitud===null||longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
-let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud,longitud,ubicacion:linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
+if(window.latitud===null||window.longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
+let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud:window.latitud,longitud:window.longitud,ubicacion:window.linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
 localStorage.setItem("ultimoPedidoId",nuevo.id);
 document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 escucharPedido(nuevo.id);
