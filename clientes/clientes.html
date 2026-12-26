@@ -161,9 +161,11 @@ document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value
 let audioCtx=null,alarma=null;
 let bufferConfirmado=null,bufferCancelado=null;
 function desbloquearAudio(){
+try{
 if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
 audioCtx.resume();
 cargarVoces();
+}catch(e){}
 }
 async function cargarVoces(){
 try{
@@ -182,7 +184,7 @@ desbloquearAudio();
 let buffer=null;
 if(texto.includes("confirmado"))buffer=bufferConfirmado;
 if(texto.includes("cancelado"))buffer=bufferCancelado;
-if(!buffer){hablar(texto);return;}
+if(!buffer||!audioCtx){hablar(texto);return;}
 let veces=0;
 function sonarVoz(){
 if(veces>=1)return;
@@ -196,9 +198,15 @@ fuente.start();
 }
 sonarVoz();
 }
+try{
+if(window.speechSynthesis){
 speechSynthesis.getVoices();
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+}catch(e){}
 function hablar(texto){
+try{
+if(!window.speechSynthesis)return;
 let veces=0;
 speechSynthesis.cancel();
 function decir(){
@@ -215,12 +223,14 @@ voz.onerror=decir;
 speechSynthesis.speak(voz);
 }
 decir();
+}catch(e){}
 }
 function pararSonido(){
 if(alarma){clearInterval(alarma);alarma=null;}
 }
 function sonar(){
 desbloquearAudio();
+if(!audioCtx)return;
 pararSonido();
 let vueltas=0;
 function ti(){
@@ -306,6 +316,10 @@ estadoAnterior=estado;
 let ultimoPedido=localStorage.getItem("ultimoPedidoId");
 if(ultimoPedido)escucharPedido(ultimoPedido);
 document.getElementById("btn").onclick=async()=>{
+const msg=document.getElementById("msg");
+try{
+msg.textContent="⏳ Enviando pedido...";
+msg.style.color="#b8860b";
 desbloquearAudio();
 let onesignalId=await pedirPermisoNotificaciones();
 const nombre=document.getElementById("nombre").value.trim();
@@ -315,14 +329,19 @@ const producto=document.getElementById("producto").value;
 const kilos=Number(kilosInput.value);
 const total=kilos*PRECIO_KILO;
 const pago=document.getElementById("pago").value;
-if(!nombre||!telefono||!direccion){alert("Completa nombre, teléfono y dirección");return;}
-if(!kilos||kilos<1){alert("Pon cuántos kilos quieres");return;}
-if(window.latitud===null||window.longitud===null){alert("Primero toca el botón verde y pon tu ubicación actual");return;}
+if(!nombre||!telefono||!direccion){msg.textContent="";alert("Completa nombre, teléfono y dirección");return;}
+if(!kilos||kilos<1){msg.textContent="";alert("Pon cuántos kilos quieres");return;}
+if(window.latitud===null||window.longitud===null){msg.textContent="";alert("Primero toca el botón verde y pon tu ubicación actual");return;}
 let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud:window.latitud,longitud:window.longitud,ubicacion:window.linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
 localStorage.setItem("ultimoPedidoId",nuevo.id);
-document.getElementById("msg").textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
+msg.textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
+msg.style.color="green";
 escucharPedido(nuevo.id);
 fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"admin",titulo:"🔔 Pedido nuevo",mensaje:nombre+" pidió "+kilos+" kg - $"+total.toLocaleString(),url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/"})}).catch(()=>{});
+}catch(e){
+msg.textContent="❌ Error al enviar: "+e.message;
+msg.style.color="#c00";
+}
 };
 </script>
 </body>
