@@ -4037,6 +4037,19 @@ window.actualizarPedidoFirebase=async function(id,estado){
     const snap=await getDoc(ref);
     await updateDoc(ref,{estado:estado});
     const onesignalId=snap.exists()?snap.data().onesignalId:"";
+    const datos=snap.exists()?snap.data():{};
+    if(estado==="Confirmado"){
+      fetch("https://masas-push.juanchs054.workers.dev",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          para:"mensajero",
+          titulo:"🛵 Pedido para entregar",
+          mensaje:(datos.nombre||"Cliente")+" - "+(datos.kilos||"")+" kg - "+(datos.direccion||""),
+          url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/mensajero/mensajero.html"
+        })
+      });
+    }
     if(!onesignalId){showToast("⚠️ Ese cliente no activó notificaciones");return;}
     const textos={
       "Confirmado":["✅ Pedido confirmado","Su pedido fue confirmado 🌽"],
