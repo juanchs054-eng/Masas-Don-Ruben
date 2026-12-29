@@ -8,7 +8,7 @@
 <title>Masas Don Rubén 40 — Gestión de Pedidos y Reparto</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#e67e22">
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
+<script>if("serviceWorker" in navigator){var habiaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var recargandoSW=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!habiaSW||recargandoSW)return;recargandoSW=true;location.reload();});}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -1373,15 +1373,7 @@ button, input, select, textarea {
   </header>
 
   <main class="app-container">
-    <!-- View Switcher Bar -->
-    <section class="link-bar" aria-label="Acceso simulado por enlace">
-      <div class="link-bar-top">
-        <span class="link-bar-label">
-          <i data-lucide="link-2" aria-hidden="true" style="width: 14px; height: 14px;"></i>
-          Vista por enlace simulado
-        </span>
-        <span class="sim-url-preview" id="sim-url-preview">masasdonruben.app/?vista=admin</span>
-      </div>
+    <section class="link-bar" aria-label="Cambiar vista">
       <div class="view-tabs" role="tablist" aria-label="Cambiar vista de la aplicación">
         <button type="button" class="view-tab" role="tab" id="tab-admin" aria-selected="true" onclick="switchView('admin')">
           <i data-lucide="clipboard-list" aria-hidden="true" style="width: 16px; height: 16px;"></i>
@@ -1444,7 +1436,7 @@ button, input, select, textarea {
               </div>
               <div class="form-field">
                 <label class="field-label" for="fc-phone">Teléfono / WhatsApp</label>
-                <input class="field-input" type="tel" id="fc-phone" placeholder="Ej. 55 4128 9034" required>
+                <input class="field-input" type="tel" id="fc-phone" placeholder="Ej. 310 123 4567" required>
                 <span class="field-error" id="err-fc-phone"></span>
               </div>
               <div class="form-field full">
@@ -1496,7 +1488,7 @@ button, input, select, textarea {
             </div>
             <div class="form-field">
               <label class="field-label" for="adm-phone">Teléfono / WhatsApp</label>
-              <input class="field-input" type="tel" id="adm-phone" placeholder="Ej. 55 4128 9034" required>
+              <input class="field-input" type="tel" id="adm-phone" placeholder="Ej. 310 123 4567" required>
               <span class="field-error" id="err-adm-phone"></span>
             </div>
             <div class="form-field">
@@ -1736,7 +1728,7 @@ button, input, select, textarea {
       <button type="button" class="menu-nav-item" onclick="openDrawer('pricing')">
         <div class="menu-nav-text">
           <span class="menu-nav-title">Configuración de precio por kilo</span>
-          <span class="menu-nav-desc" id="menu-price-desc">Precio base actual: $28 / kg · Tarifario preferencial</span>
+          <span class="menu-nav-desc" id="menu-price-desc">Precio base actual: $2.800 / kg · Tarifario preferencial</span>
         </div>
         <i data-lucide="chevron-right" aria-hidden="true" style="width: 20px; height: 20px;"></i>
       </button>
@@ -1778,7 +1770,7 @@ button, input, select, textarea {
         </div>
         <div class="detail-box" style="margin-bottom: var(--space-md);">
           <div class="detail-box-label">Enlace simulado de reparto</div>
-          <div class="detail-box-value" id="drawer-courier-url" style="color: var(--primary);">masasdonruben.app/?vista=mensajero</div>
+          <div class="detail-box-value" id="drawer-courier-url" style="color: var(--primary);">masasdonruben.github.io/Masas-Don-Ruben/?vista=mensajero</div>
           <div id="drawer-courier-count" style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 4px;"></div>
         </div>
         <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
@@ -1819,7 +1811,7 @@ button, input, select, textarea {
       </p>
       <div class="detail-box" style="margin-bottom: var(--space-md);">
         <div class="detail-box-label">Enlace del portal de clientes</div>
-        <div class="detail-box-value" style="color: var(--primary);">masasdonruben.app/?vista=cliente</div>
+        <div class="detail-box-value" style="color: var(--primary);">masasdonruben.github.io/Masas-Don-Ruben/?vista=cliente</div>
       </div>
       <div class="detail-box" style="margin-bottom: var(--space-md);">
         <div class="detail-box-label">Vista previa del mensaje</div>
@@ -1848,14 +1840,14 @@ button, input, select, textarea {
           Producto único: <strong>Masa</strong>. Ajusta el precio base por kilogramo.
         </p>
         <div class="form-field" style="margin-bottom: var(--space-md);">
-          <label class="field-label" for="cfg-price-input">Precio base por kilo de Masa ($ MXN)</label>
-          <input class="field-input" type="number" id="cfg-price-input" min="1" max="500" step="0.5" value="28">
+          <label class="field-label" for="cfg-price-input">Precio base por kilo de Masa ($ COP)</label>
+          <input class="field-input" type="number" id="cfg-price-input" min="1" max="100000" step="100" value="2800">
           <div class="kilo-quick-row">
-            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(24)">$24</button>
-            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(26)">$26</button>
-            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(28)">$28</button>
-            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(30)">$30</button>
-            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(32)">$32</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(2400)">$2.400</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(2600)">$2.600</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(2800)">$2.800</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(3000)">$3.000</button>
+            <button type="button" class="kilo-chip" onclick="setCfgPricePreset(3200)">$3.200</button>
           </div>
           <span class="field-error" id="err-cfg-price"></span>
         </div>
@@ -1895,7 +1887,7 @@ const LOCAL_STORAGE_KEY = 'masas_don_ruben_v40_app_state';
 const CLIENT_PALETTE_SIZE = 6;
 
 const DEFAULT_STATE = {
-  pricePerKilo: 28,
+  pricePerKilo: 2800,
   activeView: 'admin',
   statusFilter: 'all',
   courierFilter: 'all',
@@ -2140,8 +2132,8 @@ function cloneState(obj) {
 function formatCurrency(num) {
   const value = Math.round((Number(num) || 0) * 100) / 100;
   return Number.isInteger(value)
-    ? '$' + value.toLocaleString('es-MX')
-    : '$' + value.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    ? '$' + value.toLocaleString('es-CO')
+    : '$' + value.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function formatKilos(kilos) {
@@ -2167,9 +2159,10 @@ function buildMapHref(obj) {
 }
 
 function buildWhatsAppHref(phone, text) {
-  const digits = String(phone || '').replace(/\D/g, '');
-  const mxPhone = digits.length === 10 ? `52${digits}` : digits;
-  const base = mxPhone ? `https://wa.me/${mxPhone}` : `https://wa.me/`;
+  let digits = String(phone || '').replace(/\D/g, '');
+  if (digits.startsWith('0057')) digits = digits.slice(2);
+  if (digits.length === 10) digits = '57' + digits;
+  const base = digits ? `https://wa.me/${digits}` : `https://wa.me/`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
@@ -2891,7 +2884,7 @@ function renderOrderCard(item, mode) {
           ${opts}
         </select>
         <div style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 4px;">
-          Tarifa: ${formatCurrency(order.pricePerKilo)} / kg · Pago: ${escapeHtml(order.payment)}
+          Tarifa: ${formatCurrency(order.pricePerKilo)} / kg${Number(order.domicilio) > 0 ? ` · Domicilio: ${formatCurrency(order.domicilio)}` : ''} · Pago: ${escapeHtml(order.payment)}
         </div>
       </div>
     `;
@@ -3137,7 +3130,7 @@ function renderAdminView() {
   if (filtersEl) {
     const counts = {
       all: appState.orders.length,
-      Pendiente: appState.orders.filter(function(o) { return o.status === 'Pendiente'; }).length,
+      Pendiente: appState.orders.filter(function(o) { return o.status === 'Pendiente' || o.status === 'Esperando cliente'; }).length,
       'En camino': appState.orders.filter(function(o) { return o.status === 'En camino'; }).length,
       Entregado: appState.orders.filter(function(o) { return o.status === 'Entregado'; }).length
     };
@@ -3161,7 +3154,7 @@ function renderAdminOrders() {
   const listEl = document.getElementById('admin-orders-list');
   if (!listEl) return;
   const filtered = appState.orders.filter(function(o) {
-    return appState.statusFilter === 'all' || o.status === appState.statusFilter;
+    return appState.statusFilter === 'all' || o.status === appState.statusFilter || (appState.statusFilter === 'Pendiente' && o.status === 'Esperando cliente');
   });
 
   if (filtered.length === 0) {
@@ -3303,16 +3296,16 @@ function renderApp() {
     if (tab) tab.setAttribute('aria-selected', appState.activeView === v ? 'true' : 'false');
   });
 
-  if (badgeEl && urlPreviewEl) {
+  if (badgeEl) {
     if (appState.activeView === 'admin') {
       badgeEl.textContent = `Panel Administrador`;
-      urlPreviewEl.textContent = `masasdonruben.app/?vista=admin`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonruben.github.io/Masas-Don-Ruben/?vista=admin`;
     } else if (appState.activeView === 'courier') {
       badgeEl.textContent = `Vista Mensajero`;
-      urlPreviewEl.textContent = `masasdonruben.app/?vista=mensajero`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonruben.github.io/Masas-Don-Ruben/?vista=mensajero`;
     } else {
       badgeEl.textContent = `Portal de Clientes`;
-      urlPreviewEl.textContent = `masasdonruben.app/?vista=cliente`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonruben.github.io/Masas-Don-Ruben/?vista=cliente`;
     }
   }
 
@@ -3582,7 +3575,7 @@ function renderDrawerContent() {
     renderCourierManagerList();
   } else if (currentDrawerSection === 'link-client') {
     if (titleEl) titleEl.textContent = `Enviar enlace a cliente`;
-    const clientUrl = `masasdonruben.app/?vista=cliente`;
+    const clientUrl = `masasdonruben.github.io/Masas-Don-Ruben/?vista=cliente`;
     const waMsg = `Hola, te compartimos el enlace de Masas Don Rubén 40 para pedir Masa fresca por kilo (${formatCurrency(appState.pricePerKilo)}/kg) y seguir tu entrega en vivo: ${clientUrl}`;
     const previewEl = document.getElementById('drawer-client-msg-preview');
     const waBtn = document.getElementById('btn-wa-client');
@@ -3729,7 +3722,7 @@ function removeClientTariff(clientName) {
 
 function copyClientLinkMessage() {
   const previewEl = document.getElementById('drawer-client-msg-preview');
-  const msg = previewEl ? previewEl.textContent : `masasdonruben.app/?vista=cliente`;
+  const msg = previewEl ? previewEl.textContent : `masasdonruben.github.io/Masas-Don-Ruben/?vista=cliente`;
   copyTextValue(msg, `Mensaje para cliente`);
 }
 
@@ -3740,8 +3733,8 @@ function updateCourierLinkPreview() {
   if (!pick || !urlEl) return;
   const val = pick.value;
   const url = val === 'Todos'
-    ? `masasdonruben.app/?vista=mensajero`
-    : `masasdonruben.app/?vista=mensajero&repartidor=${encodeURIComponent(val)}`;
+    ? `masasdonruben.github.io/Masas-Don-Ruben/?vista=mensajero`
+    : `masasdonruben.github.io/Masas-Don-Ruben/?vista=mensajero&repartidor=${encodeURIComponent(val)}`;
   urlEl.textContent = url;
   if (waBtn) {
     const msg = `Masas Don Rubén 40 — Hoja de ruta (${val}). Abre tu enlace para ver pedidos enumerados, pin de mapa y teléfonos: ${url}`;
@@ -3753,7 +3746,7 @@ function copyCourierLinkMessage() {
   const pick = document.getElementById('drawer-courier-pick');
   const urlEl = document.getElementById('drawer-courier-url');
   const courier = pick ? pick.value : 'Todos';
-  const url = urlEl ? urlEl.textContent : `masasdonruben.app/?vista=mensajero`;
+  const url = urlEl ? urlEl.textContent : `masasdonruben.github.io/Masas-Don-Ruben/?vista=mensajero`;
   const msg = `Masas Don Rubén 40 — Hoja de ruta (${courier}). Abre tu enlace para ver pedidos enumerados, direcciones y teléfonos: ${url}`;
   copyTextValue(msg, `Enlace para mensajero`);
 }
@@ -3771,7 +3764,7 @@ function setCfgPricePreset(val) {
   if (input) input.value = val;
 }
 
-function savePriceConfig() {
+async function savePriceConfig() {
   const input = document.getElementById('cfg-price-input');
   const recalc = document.getElementById('cfg-recalc-pending');
   const errEl = document.getElementById('err-cfg-price');
@@ -3783,7 +3776,16 @@ function savePriceConfig() {
     return;
   }
 
-  appState.pricePerKilo = Math.round(nextPrice * 100) / 100;
+  const precioGuardado = Math.round(nextPrice * 100) / 100;
+  try {
+    if (!window.guardarPrecioKiloFirebase) throw new Error('Firebase todavía no cargó');
+    await window.guardarPrecioKiloFirebase(precioGuardado);
+  } catch (e) {
+    if (errEl) errEl.textContent = 'No se pudo guardar el precio para clientes. Revisa internet e inténtalo otra vez.';
+    showToast('⚠️ El precio no se guardó para clientes');
+    return;
+  }
+  appState.pricePerKilo = precioGuardado;
   if (recalc && recalc.checked) {
     appState.orders.forEach(function(o) {
       const hasPref = appState.clientTariffs && typeof appState.clientTariffs[o.client] === 'number';
@@ -3796,7 +3798,7 @@ function savePriceConfig() {
   renderApp();
   renderDrawerContent();
   persistState();
-  showToast(`Precio base actualizado a ${formatCurrency(appState.pricePerKilo)} / kg`);
+  showToast(`Precio base actualizado a ${formatCurrency(appState.pricePerKilo)} / kg y ya se refleja en clientes`);
 }
 
 function archiveDeliveredToday() {
@@ -3897,11 +3899,14 @@ window.pintarCampanaAdmin=function(){
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 if(!window.esApkAdmin){
 OneSignalDeferred.push(async function(OneSignal){
+  try{
   await OneSignal.init({
     appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
+    safari_web_id:"web.onesignal.auto.0c986762-0fae-40b1-a5f6-ee95f7275a97",
     serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
     serviceWorkerParam:{scope:"/Masas-Don-Ruben/admin/push/"}
   });
+  }catch(e){window.oneSignalError=e;console.error("OneSignal",e);alert("OneSignal no cargó: "+(e&&e.message?e.message:e));return;}
   window.oneSignalAdmin=OneSignal;
   if(OneSignal.User.PushSubscription.optedIn){
     await OneSignal.User.addTag("tipo","admin");
@@ -3918,7 +3923,7 @@ async function activarAdminGrande(){
     alert("Admin activado en el APK ✅");
     return;
   }
-  if(!window.oneSignalAdmin){alert("Espera unos segundos y vuelve a tocar");return;}
+  if(!window.oneSignalAdmin){alert(window.oneSignalError?("OneSignal no cargó: "+(window.oneSignalError.message||window.oneSignalError)):"Espera unos segundos y vuelve a tocar");return;}
   await window.oneSignalAdmin.Notifications.requestPermission();
   await window.oneSignalAdmin.User.PushSubscription.optIn();
   await window.oneSignalAdmin.User.addTag("tipo","admin");
@@ -3931,43 +3936,68 @@ setTimeout(function(){window.pintarCampanaAdmin();},500);
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getFirestore,collection,query,orderBy,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,collection,query,orderBy,onSnapshot,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
+window.guardarPrecioKiloFirebase=function(precio){
+  return setDoc(doc(db,"configuracion","precios"),{precioKilo:Number(precio),actualizado:serverTimestamp()},{merge:true});
+};
+onSnapshot(doc(db,"configuracion","precios"),function(s){
+  if(!s.exists()){
+    if(appState.pricePerKilo<1000){appState.pricePerKilo=2800;renderApp();renderDrawerContent();persistState();}
+    window.guardarPrecioKiloFirebase(2800).catch(function(e){console.log("precio inicial",e);});
+    return;
+  }
+  var precio=Number(s.data().precioKilo);
+  if(precio>0 && precio!==appState.pricePerKilo){
+    appState.pricePerKilo=precio;
+    var input=document.getElementById('cfg-price-input'); if(input)input.value=precio;
+    renderApp(); renderDrawerContent(); persistState();
+  }
+},function(e){console.log("precio",e);});
 setTimeout(function(){
   onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),function(s){
     let vistos=JSON.parse(localStorage.getItem("pedidosOnlineVistos")||"[]");
     let cambio=false;
     s.forEach(function(d){
-      if(vistos.includes(d.id))return;
-      vistos.push(d.id); cambio=true;
       let p=d.data();
-      if(p.estado==="Entregado")return;
+      let yaVisto=vistos.includes(d.id);
+      if(!yaVisto){vistos.push(d.id); cambio=true;}
       let kilos=Number(p.kilos||p.cantidad||1);
       let total=Number(p.total||0);
-      let ahora=new Date();
-      appState.orders.push({
-        id:"online-"+d.id,
-        orderNum:appState.orders.length+1,
-        colorSlot:appState.orders.length%6,
-        client:p.nombre||"Cliente online",
-        kilos:kilos,
-        pricePerKilo:kilos?Math.round(total/kilos*100)/100:appState.pricePerKilo,
-        total:total,
-        status:(p.estado==="En camino"?"En camino":"Pendiente"),
-        address:p.direccion||"Sin dirección",
-        location:"Pedido online",
-        plusCode:"",
-        coords:(p.latitud&&p.longitud)?(p.latitud+", "+p.longitud):"",
-        phone:p.telefono||"",
-        payment:p.pago||"Por confirmar",
-        channel:"Online",
-        courier:(appState.couriers&&appState.couriers[0])||"Sin asignar",
-        podPin:String(1000+Math.floor(Math.random()*8999)),
-        dateISO:ahora.toISOString().slice(0,10),
-        createdAt:String(ahora.getHours()).padStart(2,"0")+":"+String(ahora.getMinutes()).padStart(2,"0")
-      });
-      showToast("🔔 Pedido online de "+(p.nombre||"cliente"));
+      let domicilio=Number(p.domicilio||0);
+      let precioKilo=Number(p.precioKilo||0)||(kilos?Math.round((total-domicilio)/kilos*100)/100:appState.pricePerKilo);
+      let estado=["Pendiente","Esperando cliente","Confirmado","En camino","Entregado","Cancelado"].includes(p.estado)?p.estado:"Pendiente";
+      let fecha=(p.fecha&&p.fecha.toDate)?p.fecha.toDate():new Date();
+      let datos={
+        client:p.nombre||"Cliente online", kilos:kilos, pricePerKilo:precioKilo,
+        subtotal:Number(p.subtotal||(kilos*precioKilo)), domicilio:domicilio, total:total,
+        status:estado, address:p.direccion||"Sin dirección", producto:p.producto||"Masa para empanadas",
+        coords:(p.latitud&&p.longitud)?(p.latitud+", "+p.longitud):"", ubicacion:p.ubicacion||"",
+        phone:p.telefono||"", payment:p.pago||"Por confirmar", mensajeAdmin:p.mensajeAdmin||"",
+        dateISO:fecha.toISOString().slice(0,10),
+        createdAt:String(fecha.getHours()).padStart(2,"0")+":"+String(fecha.getMinutes()).padStart(2,"0")
+      };
+      let existente=appState.orders.find(function(x){return x.id==="online-"+d.id;});
+      if(existente){
+        let estadoAntes=existente.status;
+        let antes=JSON.stringify(datos);
+        let previo=JSON.stringify(Object.fromEntries(Object.keys(datos).map(function(k){return [k,existente[k]];})));
+        Object.assign(existente,datos);
+        if(antes!==previo)cambio=true;
+        if(estadoAntes==="Esperando cliente" && estado==="Confirmado")showToast("✅ "+datos.client+" confirmó el cambio");
+        if(estadoAntes==="Esperando cliente" && estado==="Cancelado")showToast("❌ "+datos.client+" canceló el pedido");
+        return;
+      }
+      if(yaVisto)return;
+      appState.orders.push(Object.assign({
+        id:"online-"+d.id, orderNum:appState.orders.length+1,
+        colorSlot:appState.orders.length%6, location:"Pedido online", plusCode:"",
+        channel:"Online", courier:(appState.couriers&&appState.couriers[0])||"Sin asignar",
+        podPin:String(1000+Math.floor(Math.random()*8999))
+      },datos));
+      cambio=true;
+      if(estado==="Pendiente")showToast("🔔 Pedido online de "+datos.client);
     });
     localStorage.setItem("pedidosOnlineVistos",JSON.stringify(vistos));
     if(cambio){reindexOrders();renderApp();persistState();}
@@ -3977,6 +4007,7 @@ setTimeout(function(){
 <style>
 .status-chip[data-state="Confirmado"]{background:#d7f0d7;color:#146c2e}
 .status-chip[data-state="Cancelado"]{background:#f6d7d7;color:#8b1a1a}
+.status-chip[data-state="Esperando cliente"]{background:#fff3cd;color:#8a6d00}
 </style>
 <script>
 (function(){
@@ -4005,13 +4036,23 @@ setTimeout(function(){
       var card=det.closest('.order-card');
       var id=card.dataset.orderId;
       var o=appState.orders.find(function(x){return x.id===id;});
-      if(!o || o.status==='Entregado' || o.status==='Cancelado')return;
+      if(!o || o.status==='Entregado' || o.status==='Cancelado' || o.status==='Confirmado' || o.status==='En camino')return;
       var row=document.createElement('div');
       row.className='confirm-cancel-row';
-      row.style.cssText='display:flex;gap:8px;margin-top:10px';
-      row.innerHTML=
-        '<button type="button" class="btn btn-ok btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Confirmado\',this)">✅ Confirmar pedido</button>'+
-        '<button type="button" class="btn btn-danger-outline btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Cancelado\',this)">❌ Cancelar pedido</button>';
+      row.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:10px';
+      var botonEditar=(id.indexOf('online-')===0)
+        ? '<button type="button" class="btn btn-sm" style="width:100%;background:#e67e22;color:#fff;font-weight:bold" onclick="editarAntesDeConfirmar(\''+id+'\')">✏️ Editar antes de confirmar</button>'
+        : '';
+      var botonCancelar='<button type="button" class="btn btn-danger-outline btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Cancelado\',this)">❌ Cancelar pedido</button>';
+      if(o.status==='Esperando cliente'){
+        row.innerHTML='<div style="background:#fff3cd;border:1px solid #f4b400;border-radius:10px;padding:10px;font-weight:bold">⏳ Esperando que el cliente confirme el cambio'
+          +(o.mensajeAdmin?'<div style="font-weight:normal;margin-top:4px">“'+escapeHtml(o.mensajeAdmin)+'”</div>':'')
+          +'</div>'+botonEditar+'<div style="display:flex;gap:8px">'+botonCancelar+'</div>';
+      }else{
+        row.innerHTML=botonEditar+'<div style="display:flex;gap:8px">'
+          +'<button type="button" class="btn btn-ok btn-sm" style="flex:1" onclick="cambiarEstadoOnline(\''+id+'\',\'Confirmado\',this)">✅ Confirmar pedido</button>'
+          +botonCancelar+'</div>';
+      }
       det.appendChild(row);
     });
   }
@@ -4029,7 +4070,7 @@ window.actualizarPedidoFirebase=function(id,estado){
 </script>
 <script type="module">
 import{getApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getFirestore,doc,getDoc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const db3=getFirestore(getApp());
 window.actualizarPedidoFirebase=async function(id,estado){
   try{
@@ -4072,6 +4113,303 @@ window.actualizarPedidoFirebase=async function(id,estado){
     });
   }catch(e){console.log(e);}
 };
+window.enviarCambioPedidoFirebase=async function(id,datos){
+  const ref=doc(db3,"pedidos",id);
+  const snap=await getDoc(ref);
+  if(!snap.exists())throw new Error("Ese pedido ya no existe");
+  const antes=snap.data();
+  const totalAnterior=(antes.cambioPendiente&&Number(antes.totalAnterior)>0)?Number(antes.totalAnterior):Number(antes.total||datos.total);
+  await updateDoc(ref,Object.assign({},datos,{
+    estado:"Esperando cliente", cambioPendiente:true, totalAnterior:totalAnterior,
+    respuestaCliente:"", actualizado:serverTimestamp()
+  }));
+  if(!antes.onesignalId)return {sinNotificaciones:true};
+  await fetch("https://masas-push.juanchs054.workers.dev",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      para:"cliente", onesignalId:antes.onesignalId, canal:"pedidos_editados",
+      titulo:"⚠️ Revisa tu pedido",
+      mensaje:datos.mensajeAdmin+" Nuevo total a pagar: $"+Number(datos.total).toLocaleString("es-CO"),
+      url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/clientes/clientes.html"
+    })
+  });
+  return {sinNotificaciones:false};
+};
+</script>
+<style>
+#compFondo{display:none;position:fixed;inset:0;background:#000a;z-index:100000;overflow:auto;padding:18px;box-sizing:border-box}
+#compCaja{max-width:420px;margin:20px auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 40px #0006;font-family:Arial;color:#333}
+.comp-top{background:linear-gradient(135deg,#200020,#6a1b9a);color:#fff;text-align:center;padding:24px 16px 20px}
+.comp-check{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#00e5a0;color:#200020;font-size:38px;font-weight:bold;line-height:64px}
+.comp-titulo{font-size:22px;font-weight:bold}
+.comp-valor{font-size:38px;font-weight:bold;margin-top:6px}
+.comp-estado{opacity:.9}
+.comp-filas{padding:14px 18px 6px}
+.comp-fila{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed #ddd;font-size:15px}
+.comp-fila span{color:#777}.comp-fila b{text-align:right;word-break:break-word}
+.comp-ref{padding:12px 18px;color:#888;font-size:13px;text-align:center}
+.comp-botones{padding:0 18px 18px}
+.comp-botones button{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:bold;margin-top:8px;color:#fff}
+#compWa{background:#25D366}#compCompartir{background:#200020}#compCerrar{background:#eee;color:#333}
+.comprobante-row{margin-top:8px}</style><script>
+window._compTexto="";window._compTelefono="";window._compMensaje="";
+function escComp(v){return String(v||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+window.mostrarComprobante=function(d){
+var pagado=String(d.pago||"").indexOf("Pagado")>=0||d.estado==="Entregado";
+var titulo=pagado?"¡Listo! Comprobante de pago":"Comprobante de pedido";
+var valor="$"+Number(d.total||0).toLocaleString("es-CO");
+var ref=String(d.id||"").replace("online-","").slice(0,8).toUpperCase();
+window._compTelefono=String(d.telefono||"").replace(/\D/g,"");
+if(window._compTelefono.length===10)window._compTelefono="57"+window._compTelefono;
+window._compTexto=titulo+"\nMasas Don Rubén\nValor: "+valor+"\nCliente: "+(d.nombre||"")+"\nProducto: "+(d.producto||"Masa para empanadas")+" - "+(d.kilos||"")+" kg\nMétodo de pago: "+(d.pago||"")+"\nEstado: "+(d.estado||"")+(d.fecha?"\nFecha: "+d.fecha:"")+"\nReferencia: "+ref;
+window._compMensaje="¡Gracias por tu compra, "+(d.nombre||"")+"! Aquí va tu comprobante de "+(pagado?"pago":"pedido")+" de Masas Don Rubén (referencia "+ref+").";
+window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nombre,producto:d.producto,kilos:d.kilos,domicilio:Number(d.domicilio||0),pago:d.pago,estado:d.estado,fecha:d.fecha,direccion:d.direccion};
+var f=document.getElementById("compFondo");
+if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
+f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">✓</div><div class="comp-titulo">'+titulo+'</div><div class="comp-valor">'+valor+'</div><div class="comp-estado">'+(pagado?"Pago registrado":"Valor a pagar")+' · '+escComp(d.estado)+'</div></div><div class="comp-filas">'
++'<div class="comp-fila"><span>De</span><b>🌽 Masas Don Rubén</b></div>'
++'<div class="comp-fila"><span>Para</span><b>'+escComp(d.nombre)+'</b></div>'
++'<div class="comp-fila"><span>Producto</span><b>'+escComp(d.producto||"Masa para empanadas")+' · '+escComp(d.kilos)+' kg</b></div>'
++(Number(d.domicilio)>0?'<div class="comp-fila"><span>Domicilio</span><b>$'+Number(d.domicilio).toLocaleString("es-CO")+'</b></div>':"")
++'<div class="comp-fila"><span>Método de pago</span><b>'+escComp(d.pago)+'</b></div>'
++(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
++'<div class="comp-fila"><span>Dirección</span><b>'+escComp(d.direccion)+'</b></div></div>'
++'<div class="comp-ref">Referencia: '+ref+'</div><div class="comp-botones">'
++(window._compTelefono?'<button id="compWa" type="button" onclick="enviarImagenComprobante()">📷 Enviar foto al cliente por WhatsApp</button>':"")
++'<button id="compCompartir" type="button" onclick="descargarComprobante()">⬇️ Descargar imagen</button>'
++'<button id="compCerrar" type="button" onclick="document.getElementById(\'compFondo\').style.display=\'none\'">Cerrar</button></div></div>';
+f.style.display="block";
+};
+window.enviarComprobanteWa=function(){window.open("https://wa.me/"+window._compTelefono+"?text="+encodeURIComponent(window._compTexto),"_blank");};
+window.compartirComprobante=async function(){
+if(navigator.share){try{await navigator.share({title:"Comprobante Masas Don Rubén",text:window._compTexto});return;}catch(e){}}
+window.open("https://wa.me/?text="+encodeURIComponent(window._compTexto),"_blank");
+};
+
+window.comprobanteAdmin=function(id){var o=appState.orders.find(function(x){return x.id===id;});if(!o)return;
+mostrarComprobante({id:o.id,nombre:o.client,producto:o.producto||"Masa para empanadas",kilos:o.kilos,domicilio:Number(o.domicilio||0),total:o.total,pago:o.payment,estado:o.status,direccion:o.address,telefono:o.phone,fecha:((o.dateISO||"")+" "+(o.createdAt||"")).trim()});};
+(function(){function poner(){
+document.querySelectorAll('.order-card[data-expanded="true"] .order-details').forEach(function(det){
+if(det.querySelector('.comprobante-row'))return;
+var card=det.closest('.order-card');var id=card.dataset.orderId;
+var o=appState.orders.find(function(x){return x.id===id;});
+if(!o||o.status==='Cancelado')return;
+var row=document.createElement('div');row.className='comprobante-row';
+row.innerHTML='<button type="button" class="btn btn-sm" style="width:100%;background:#200020;color:#fff" onclick="comprobanteAdmin(\''+id+'\')">🧾 Comprobante de pago</button>';
+det.appendChild(row);});}
+new MutationObserver(poner).observe(document.body,{childList:true,subtree:true});poner();})();
+</script>
+
+<script>
+window.crearImagenComprobante=function(){
+return new Promise(function(resolve){
+var d=window._compDatos||{};
+var c=document.createElement("canvas");c.width=900;c.height=1450;
+var x=c.getContext("2d");
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+x.fillStyle="#ffffff";x.fillRect(0,0,900,1320);
+var g=x.createLinearGradient(0,0,900,520);g.addColorStop(0,"#200020");g.addColorStop(1,"#7b1fa2");
+x.fillStyle=g;rr(0,0,900,520,0);x.fill();
+x.fillStyle="#00e5a0";x.beginPath();x.arc(450,150,78,0,Math.PI*2);x.fill();
+x.strokeStyle="#200020";x.lineWidth=18;x.lineCap="round";x.lineJoin="round";
+x.beginPath();x.moveTo(408,152);x.lineTo(440,184);x.lineTo(498,116);x.stroke();
+x.fillStyle="#ffffff";x.textAlign="center";
+x.font="bold 52px Arial";x.fillText(d.titulo||"Comprobante",450,300);
+x.font="bold 96px Arial";x.fillText(d.valor||"$0",450,420);
+x.font="38px Arial";x.globalAlpha=.92;
+x.fillText((d.pagado?"Pago registrado":"Valor a pagar")+" · "+(d.estado||""),450,480);
+x.globalAlpha=1;
+var filas=[["De","🌽 Masas Don Rubén"],["Para",d.nombre||""],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"]];
+if(Number(d.domicilio)>0)filas.push(["Domicilio","$"+Number(d.domicilio).toLocaleString("es-CO")]);
+filas.push(["Método de pago",d.pago||""]);
+if(d.fecha)filas.push(["Fecha",d.fecha]);
+filas.push(["Dirección",d.direccion||""]);
+var y=610;
+filas.forEach(function(f){
+x.textAlign="left";x.fillStyle="#777777";x.font="36px Arial";x.fillText(f[0],60,y);
+x.textAlign="right";x.fillStyle="#222222";x.font="bold 36px Arial";
+var txt=String(f[1]);while(x.measureText(txt).width>500&&txt.length>4)txt=txt.slice(0,-2);
+x.fillText(txt,840,y);
+y+=58;x.strokeStyle="#dddddd";x.lineWidth=2;x.setLineDash([8,8]);
+x.beginPath();x.moveTo(60,y);x.lineTo(840,y);x.stroke();x.setLineDash([]);
+y+=62;
+});
+x.textAlign="center";x.fillStyle="#888888";x.font="32px Arial";
+x.fillText("Referencia: "+(d.ref||""),450,y+20);
+c.toBlob(function(b){resolve(new File([b],"comprobante-masas-don-ruben.png",{type:"image/png"}));},"image/png");
+});
+};
+window.enviarImagenComprobante=async function(){
+try{
+var P=window.Capacitor&&window.Capacitor.Plugins;
+if(P&&P.Compartir){
+var archivoPropio=await crearImagenComprobante();
+var base64Propio=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoPropio);});
+await P.Compartir.imagen({base64:base64Propio,telefono:window._compTelefono||"",texto:window._compMensaje||"🧾 Tu comprobante de Masas Don Rubén"});
+return;
+}
+if(P&&P.Share&&P.Filesystem){
+var archivoCap=await crearImagenComprobante();
+var base64=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoCap);});
+var guardado=await P.Filesystem.writeFile({path:"comprobante-masas-don-ruben.png",data:base64,directory:"CACHE"});
+await P.Share.share({title:"Comprobante Masas Don Rubén",text:window._compMensaje||"🧾 Tu comprobante de Masas Don Rubén",files:[guardado.uri],dialogTitle:"Enviar comprobante"});
+return;
+}
+var archivo=await crearImagenComprobante();
+if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+await navigator.share({files:[archivo],title:"Comprobante Masas Don Rubén",text:window._compMensaje||"🧾 Tu comprobante de Masas Don Rubén"});
+return;
+}
+descargarComprobante();
+alert("Tu celular no dejó compartir la imagen directo. Se descargó, mándala por WhatsApp desde Descargas 📷");
+}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir la imagen: "+e.message);}
+};
+window.descargarComprobante=async function(){
+var archivo=await crearImagenComprobante();
+var a=document.createElement("a");a.href=URL.createObjectURL(archivo);a.download=archivo.name;a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+};
+</script>
+
+<script>
+(function(){
+  var editId=null;
+  function el(id){return document.getElementById(id);}
+  function plata(n){return "$"+Number(n||0).toLocaleString("es-CO");}
+  function crearModal(){
+    if(el("editFondo"))return;
+    var f=document.createElement("div");
+    f.id="editFondo";
+    f.style.cssText="display:none;position:fixed;inset:0;background:#000a;z-index:100001;overflow:auto;padding:14px;box-sizing:border-box;font-family:Arial;color:#333";
+    f.innerHTML=
+    '<div style="max-width:460px;margin:10px auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 40px #0006">'
+    +'<h2 style="margin:0 0 4px">✏️ Editar antes de confirmar</h2>'
+    +'<p style="margin:0 0 14px;color:#666">Cambia los datos, suma el domicilio si vive retirado y escribe el mensaje. El cliente decide si confirma o cancela.</p>'
+    +'<label style="font-weight:bold">Nombre</label><input id="editNombre" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<label style="font-weight:bold">Teléfono</label><input id="editTelefono" type="tel" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<label style="font-weight:bold">Dirección</label><input id="editDireccion" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<label style="font-weight:bold">Producto</label><input id="editProducto" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<div style="display:flex;gap:8px">'
+    +'<div style="flex:1"><label style="font-weight:bold">Kilos</label><input id="editKilos" type="number" min="0.5" step="0.5" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"></div>'
+    +'<div style="flex:1"><label style="font-weight:bold">Precio / kg</label><input id="editPrecio" type="number" min="1" step="100" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"></div>'
+    +'<div style="flex:1"><label style="font-weight:bold">Domicilio</label><input id="editDomicilio" type="number" min="0" step="500" placeholder="Ej. 5000" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"></div>'
+    +'</div>'
+    +'<label style="font-weight:bold">Método de pago</label><select id="editPago" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;background:#fff"><option>Efectivo</option><option>Transferencia</option><option>Por confirmar</option></select>'
+    +'<label style="font-weight:bold">Ubicación (coordenadas o enlace)</label><input id="editUbicacion" style="width:100%;padding:11px;margin:4px 0 6px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+    +'<button id="editMapa" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#1565c0;color:#fff;font-weight:bold;margin-bottom:12px">🗺️ Ver ubicación en el mapa</button>'
+    +'<label style="font-weight:bold">Mensaje para el cliente</label><textarea id="editMensaje" rows="4" style="width:100%;padding:11px;margin:4px 0 10px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-family:Arial"></textarea>'
+    +'<div id="editResumen" style="background:#fff8e1;border:1px solid #f4b400;border-radius:12px;padding:12px;margin-bottom:12px"></div>'
+    +'<p id="editError" style="color:#c00;font-weight:bold;margin:0 0 8px"></p>'
+    +'<button id="editEnviar" type="button" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1b8a3c;color:#fff;font-size:16px;font-weight:bold">✅ Confirmar y enviar al cliente</button>'
+    +'<button id="editCerrar" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#eee;color:#333;font-size:15px;font-weight:bold;margin-top:8px">Cerrar</button>'
+    +'</div>';
+    document.body.appendChild(f);
+    ["editNombre","editKilos","editPrecio","editDomicilio"].forEach(function(id){
+      el(id).addEventListener("input",function(){pintarResumen();});
+    });
+    el("editMensaje").addEventListener("input",function(){this.dataset.tocado="1";});
+    el("editCerrar").onclick=function(){f.style.display="none";};
+    el("editMapa").onclick=function(){
+      var u=el("editUbicacion").value.trim();
+      if(!u)return;
+      window.open(u.indexOf("http")===0?u:"https://maps.google.com/?q="+encodeURIComponent(u),"_blank");
+    };
+    el("editEnviar").onclick=enviarEdicion;
+  }
+  function valores(){
+    var kilos=Number(el("editKilos").value||0);
+    var precio=Number(el("editPrecio").value||0);
+    var domicilio=Number(el("editDomicilio").value||0);
+    var subtotal=Math.round(kilos*precio);
+    return {kilos:kilos,precio:precio,domicilio:domicilio,subtotal:subtotal,total:subtotal+domicilio};
+  }
+  function pintarResumen(){
+    var v=valores();
+    el("editResumen").innerHTML="Masa: <b>"+plata(v.subtotal)+"</b>"
+      +(v.domicilio>0?"<br>Domicilio: <b>"+plata(v.domicilio)+"</b>":"")
+      +"<br><span style='font-size:19px'>Nuevo total a pagar: <b>"+plata(v.total)+"</b></span>";
+    var msg=el("editMensaje");
+    if(msg.dataset.tocado!=="1"){
+      var nombre=el("editNombre").value.trim();
+      msg.value=v.domicilio>0
+        ? "Hola "+nombre+", revisamos tu ubicación y queda un poco retirada. Por eso se suma un domicilio de "+plata(v.domicilio)+". El nuevo total a pagar es "+plata(v.total)+". ¿Confirmas tu pedido?"
+        : "Hola "+nombre+", hicimos un ajuste en tu pedido. El nuevo total a pagar es "+plata(v.total)+". ¿Confirmas tu pedido?";
+    }
+  }
+  window.editarAntesDeConfirmar=function(id){
+    var o=appState.orders.find(function(x){return x.id===id;});
+    if(!o)return;
+    crearModal();
+    editId=id;
+    el("editNombre").value=o.client||"";
+    el("editTelefono").value=o.phone||"";
+    el("editDireccion").value=o.address||"";
+    el("editProducto").value=o.producto||"Masa para empanadas";
+    el("editKilos").value=o.kilos||1;
+    el("editPrecio").value=(Number(o.pricePerKilo)>=1000?o.pricePerKilo:appState.pricePerKilo);
+    el("editDomicilio").value=Number(o.domicilio||0);
+    var pago=el("editPago");
+    if(!Array.from(pago.options).some(function(op){return op.value===o.payment;})){
+      var op=document.createElement("option"); op.value=o.payment; op.textContent=o.payment; pago.appendChild(op);
+    }
+    pago.value=o.payment||"Por confirmar";
+    el("editUbicacion").value=o.ubicacion||o.coords||"";
+    var msg=el("editMensaje");
+    msg.value=o.mensajeAdmin||""; msg.dataset.tocado=o.mensajeAdmin?"1":"";
+    el("editError").textContent="";
+    var btn=el("editEnviar"); btn.disabled=false; btn.textContent="✅ Confirmar y enviar al cliente";
+    pintarResumen();
+    el("editFondo").style.display="block";
+  };
+  async function enviarEdicion(){
+    var o=appState.orders.find(function(x){return x.id===editId;});
+    if(!o)return;
+    var v=valores();
+    var datos={
+      nombre:el("editNombre").value.trim(),
+      telefono:el("editTelefono").value.trim(),
+      direccion:el("editDireccion").value.trim(),
+      producto:el("editProducto").value.trim()||"Masa para empanadas",
+      kilos:v.kilos, precioKilo:v.precio, subtotal:v.subtotal,
+      domicilio:v.domicilio, total:v.total,
+      pago:el("editPago").value,
+      mensajeAdmin:el("editMensaje").value.trim()
+    };
+    if(!datos.nombre||!datos.telefono||!datos.direccion){el("editError").textContent="Completa nombre, teléfono y dirección.";return;}
+    if(!(v.kilos>0)||!(v.precio>0)||v.domicilio<0){el("editError").textContent="Revisa kilos, precio y domicilio.";return;}
+    if(!datos.mensajeAdmin){el("editError").textContent="Escribe el mensaje para el cliente.";return;}
+    var ubi=el("editUbicacion").value.trim();
+    if(ubi.indexOf("http")===0){datos.ubicacion=ubi;}
+    else if(ubi){
+      datos.ubicacion="https://maps.google.com/?q="+encodeURIComponent(ubi);
+      var partes=ubi.split(",");
+      if(partes.length===2&&!isNaN(Number(partes[0]))&&!isNaN(Number(partes[1]))){
+        datos.latitud=Number(partes[0]); datos.longitud=Number(partes[1]);
+      }
+    }
+    var btn=el("editEnviar");
+    btn.disabled=true; btn.textContent="⏳ Enviando al cliente...";
+    try{
+      if(!window.enviarCambioPedidoFirebase)throw new Error("Firebase todavía no cargó");
+      var r=await window.enviarCambioPedidoFirebase(editId.replace("online-",""),datos);
+      o.client=datos.nombre; o.phone=datos.telefono; o.address=datos.direccion;
+      o.producto=datos.producto; o.kilos=datos.kilos; o.pricePerKilo=datos.precioKilo;
+      o.subtotal=datos.subtotal; o.domicilio=datos.domicilio; o.total=datos.total;
+      o.payment=datos.pago; o.mensajeAdmin=datos.mensajeAdmin;
+      if(datos.ubicacion)o.ubicacion=datos.ubicacion;
+      if(datos.latitud&&datos.longitud)o.coords=datos.latitud+", "+datos.longitud;
+      o.status="Esperando cliente";
+      el("editFondo").style.display="none";
+      renderApp(); persistState();
+      showToast(r&&r.sinNotificaciones
+        ? "📩 Cambio enviado. Ojo: ese cliente no activó notificaciones, lo verá al abrir la app"
+        : "📩 Cambio enviado, esperando que el cliente confirme");
+    }catch(e){
+      el("editError").textContent="No se pudo enviar: "+e.message;
+      btn.disabled=false; btn.textContent="✅ Confirmar y enviar al cliente";
+    }
+  }
+})();
 </script>
 </body>
 </html>
